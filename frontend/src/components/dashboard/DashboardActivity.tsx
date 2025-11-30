@@ -7,6 +7,7 @@ import { useAppDispatch, useAppSelector } from "../../app/hooks";
 import { fetchGroups } from "../../features/groups/groupThunk";
 import { fetchTransactions } from "../../features/transactions/transactionThunk";
 import type { Transaction } from "../../features/transactions/transactionTypes";
+import { IndianRupee, ReceiptIndianRupee } from "lucide-react";
 
 interface ActivityItem {
   transaction: Transaction;
@@ -109,9 +110,9 @@ export const DashboardActivity = () => {
 
   const getActivityIcon = (transaction: Transaction) => {
     if (transaction.category === "SETTLEMENT") {
-      return "💰";
+      return <IndianRupee />;
     }
-    return "🧾";
+    return <ReceiptIndianRupee />;
   };
 
   const getActivityDescription = (activity: ActivityItem) => {
