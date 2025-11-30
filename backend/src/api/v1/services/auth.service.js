@@ -1,5 +1,5 @@
-// backend/src/api/v1/services/auth.service.js
-// FIXED: Return consistent user structure with _id
+
+
 
 import User from "../../../models/user.model.js";
 import { signToken } from "../../../libs/jwt.js";
@@ -9,7 +9,7 @@ export const registerUser = async (data) => {
   const user = await User.create(data);
   const token = signToken({ id: user._id });
 
-  // FIXED: Return user object with _id (consistent with MongoDB/Mongoose)
+  
   return {
     user: {
       _id: user._id.toString(),
@@ -28,7 +28,7 @@ export const loginUser = async ({ email, password }) => {
 
   const token = signToken({ id: user._id });
 
-  // FIXED: Return user object with _id (consistent with MongoDB/Mongoose)
+  
   return {
     user: {
       _id: user._id.toString(),

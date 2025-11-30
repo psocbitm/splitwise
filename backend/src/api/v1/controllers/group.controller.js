@@ -1,4 +1,4 @@
-// src/controllers/group.controller.js
+
 import {
   createGroup,
   getMyGroups,

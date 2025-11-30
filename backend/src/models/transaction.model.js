@@ -42,12 +42,12 @@ const transactionSchema = new mongoose.Schema(
   },
   {
     timestamps: true,
-    autoIndex: false, // Production: disable auto-indexing
+    autoIndex: false, 
   },
 );
 
-// FIX: In Mongoose 9, errors in middleware take priority.
-// Throw errors instead of calling next(err)
+
+
 transactionSchema.pre("save", async function () {
   if (!this.splits?.length) throw new Error("Splits required");
 
@@ -63,8 +63,8 @@ transactionSchema.pre("save", async function () {
   }
 });
 
-// Indexes (schema-level for compounds)
-// REMOVED: background option is no longer supported in Mongoose 9
+
+
 transactionSchema.index({ group: 1, isDeleted: 1, date: -1 });
 transactionSchema.index({ paidBy: 1, date: -1 });
 transactionSchema.index({ "splits.user": 1 });

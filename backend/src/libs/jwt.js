@@ -1,5 +1,5 @@
-// backend/src/libs/jwt.js
-// FIXED: Added proper cookie security options
+
+
 
 import jwt from "jsonwebtoken";
 
@@ -15,14 +15,14 @@ export const setJwtCookie = (res, token) => {
 
   res.cookie("jwt", token, {
     httpOnly: true,
-    secure: isProduction, // HTTPS only in production
+    secure: isProduction, 
     sameSite: "strict",
-    maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
-    // FIXED: Add signed option for production security
-    signed: false, // Set to true if using cookie-parser with secret
-    // FIXED: Add domain for production (configure in env)
-    // domain: isProduction ? process.env.COOKIE_DOMAIN : undefined,
-    // FIXED: Add path restriction
+    maxAge: 7 * 24 * 60 * 60 * 1000, 
+    
+    signed: false, 
+    
+    
+    
     path: "/",
   });
 };

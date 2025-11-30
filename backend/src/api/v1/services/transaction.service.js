@@ -1,5 +1,5 @@
-// backend/src/api/v1/services/transaction.service.js
-// FIXED: Added page number validation cap and improved logic
+
+
 
 import Transaction from "../../../models/transaction.model.js";
 import TransactionHistory from "../../../models/transactionHistory.model.js";
@@ -39,11 +39,11 @@ export const createTransaction = async (groupId, userId, data) => {
 
   const { description, category, totalAmount, paidBy, splits, date } = data;
 
-  // Validate paidBy and split users are in group
+  
   const allUserIds = [paidBy, ...splits.map((s) => s.user)];
   await validateUsersInGroup(group, allUserIds);
 
-  // Additional validation for SETTLEMENT
+  
   if (category === "SETTLEMENT") {
     if (splits.length !== 1) {
       throw new BadRequestError("Settlement must have exactly one split");
@@ -89,9 +89,9 @@ export const getTransactions = async (
   });
   if (!group) throw new NotFoundError("Group not found or access denied");
 
-  // FIXED: Validate and cap page/limit values
-  const validPage = Math.max(1, Math.min(10000, parseInt(page) || 1)); // Cap at page 10000
-  const validLimit = Math.max(1, Math.min(100, parseInt(limit) || 20)); // Cap at 100
+  
+  const validPage = Math.max(1, Math.min(10000, parseInt(page) || 1)); 
+  const validLimit = Math.max(1, Math.min(100, parseInt(limit) || 20)); 
 
   const skip = (validPage - 1) * validLimit;
 
@@ -169,12 +169,12 @@ export const updateTransaction = async (
 
   await canModifyTransaction(transaction, userId);
 
-  // Prevent changing immutable fields
+  
   delete updates.group;
   delete updates.category;
-  delete updates.paidBy; // Cannot change who paid
+  delete updates.paidBy; 
 
-  // If updating splits, validate users are in group
+  
   if (updates.splits) {
     const group = await Group.findById(groupId);
     const userIds = updates.splits.map((s) => s.user);
@@ -230,7 +230,7 @@ export const restoreTransaction = async (groupId, transactionId, userId) => {
   });
   if (!transaction) throw new NotFoundError("Deleted transaction not found");
 
-  // Only group admin can restore
+  
   const group = await Group.findById(groupId);
   const member = group.members.find(
     (m) => m.user.toString() === userId.toString(),
@@ -255,7 +255,7 @@ export const restoreTransaction = async (groupId, transactionId, userId) => {
 };
 
 export const getTransactionHistory = async (groupId, transactionId, userId) => {
-  // Verify access
+  
   const group = await Group.findOne({
     _id: groupId,
     "members.user": userId,

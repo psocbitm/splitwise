@@ -1,5 +1,5 @@
-// backend/src/api/v1/services/user.service.js
-// NEW: User management service
+
+
 
 import User from "../../../models/user.model.js";
 import { NotFoundError } from "../../../errors/not-found.error.js";
@@ -11,7 +11,7 @@ export const searchUsers = async (query, currentUserId, limit = 10) => {
   }
 
   const users = await User.find({
-    _id: { $ne: currentUserId }, // Exclude current user
+    _id: { $ne: currentUserId }, 
     $or: [
       { name: { $regex: query, $options: "i" } },
       { email: { $regex: query, $options: "i" } },

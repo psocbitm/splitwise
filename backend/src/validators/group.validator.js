@@ -1,4 +1,4 @@
-// src/validators/group.validator.js
+
 import Joi from "joi";
 
 const objectId = Joi.string()

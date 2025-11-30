@@ -1,4 +1,4 @@
-// src/routes/group.routes.js
+
 import { Router } from "express";
 import * as groupCtrl from "../controllers/group.controller.js";
 import { protect } from "../../../middleware/auth.middleware.js";

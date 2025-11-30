@@ -1,5 +1,5 @@
-// backend/src/api/v1/controllers/user.controller.js
-// NEW: User management controller
+
+
 
 import {
   searchUsers,

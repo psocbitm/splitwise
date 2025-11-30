@@ -1,5 +1,5 @@
-// backend/src/validators/user.validator.js
-// NEW: User validation schemas
+
+
 
 import Joi from "joi";
 

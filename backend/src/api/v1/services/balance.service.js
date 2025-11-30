@@ -1,4 +1,4 @@
-// backend/src/api/v1/services/balance.service.js
+
 import Balance from "../../../models/balance.model.js";
 import Transaction from "../../../models/transaction.model.js";
 import Group from "../../../models/group.model.js";
@@ -6,7 +6,7 @@ import User from "../../../models/user.model.js";
 import { NotFoundError } from "../../../errors/not-found.error.js";
 
 export const getBalances = async (groupId, userId) => {
-  // Ensure user is member (security)
+  
   const group = await Group.findOne({
     _id: groupId,
     "members.user": userId,
@@ -23,9 +23,9 @@ export const getBalances = async (groupId, userId) => {
   );
 };
 
-// NEW: Preview balances with different simplification setting
+
 export const getBalancesPreview = async (groupId, userId, simplifyDebts) => {
-  // Ensure user is member (security)
+  
   const group = await Group.findOne({
     _id: groupId,
     "members.user": userId,
@@ -36,7 +36,7 @@ export const getBalancesPreview = async (groupId, userId, simplifyDebts) => {
     throw new NotFoundError("Group not found or access denied");
   }
 
-  // Get all transactions
+  
   const transactions = await Transaction.find({
     group: groupId,
     isDeleted: false,
@@ -46,7 +46,7 @@ export const getBalancesPreview = async (groupId, userId, simplifyDebts) => {
   const balances = [];
 
   if (simplifyDebts) {
-    // ───── SIMPLIFIED: Minimize number of transactions (greedy matching) ─────
+    
     const net = {};
 
     for (const tx of transactions) {
@@ -84,7 +84,7 @@ export const getBalancesPreview = async (groupId, userId, simplifyDebts) => {
       if (c.amount < 1) j++;
     }
   } else {
-    // ───── NON-SIMPLIFIED: Show ALL individual debts, NO netting ─────
+    
     const pairDebts = {};
 
     for (const tx of transactions) {
@@ -93,8 +93,8 @@ export const getBalancesPreview = async (groupId, userId, simplifyDebts) => {
       for (const split of tx.splits) {
         const debtor = split.user.toString();
 
-        if (debtor === creditor) continue; // Skip self-payments
-        if (split.owedAmount < 1) continue; // Skip zero amounts
+        if (debtor === creditor) continue; 
+        if (split.owedAmount < 1) continue; 
 
         const [u1, u2] = [debtor, creditor].sort();
         const key = `${u1}_${u2}`;
@@ -134,7 +134,7 @@ export const getBalancesPreview = async (groupId, userId, simplifyDebts) => {
     }
   }
 
-  // Populate user details
+  
   const userIds = new Set();
   balances.forEach((b) => {
     userIds.add(b.from.toString());

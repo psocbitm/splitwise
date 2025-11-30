@@ -1,4 +1,4 @@
-// backend/src/models/group.model.js
+
 import mongoose from "mongoose";
 
 const memberSchema = new mongoose.Schema({
@@ -26,14 +26,14 @@ const groupSchema = new mongoose.Schema(
   },
 );
 
-// FIXED: Compound index to prevent duplicate members within same group
-// The original index prevented same user from being in multiple groups
+
+
 groupSchema.index(
   { _id: 1, "members.user": 1 },
   { unique: true, sparse: true, name: "unique_member_per_group" },
 );
 
-// Index for finding user's groups efficiently
+
 groupSchema.index({ "members.user": 1, isActive: 1 });
 
 export default mongoose.model("Group", groupSchema);

@@ -1,4 +1,4 @@
-// src/errors/conflict.error.js
+
 import HttpError from './http-error.js';
 
 class ConflictError extends HttpError {

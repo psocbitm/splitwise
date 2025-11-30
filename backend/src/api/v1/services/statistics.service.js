@@ -1,5 +1,5 @@
-// backend/src/api/v1/services/statistics.service.js
-// NEW: Analytics and statistics service
+
+
 
 import Transaction from "../../../models/transaction.model.js";
 import Group from "../../../models/group.model.js";
@@ -7,7 +7,7 @@ import Balance from "../../../models/balance.model.js";
 import { NotFoundError } from "../../../errors/not-found.error.js";
 
 export const getGroupStatistics = async (groupId, userId) => {
-  // Verify access
+  
   const group = await Group.findOne({
     _id: groupId,
     "members.user": userId,
@@ -17,13 +17,13 @@ export const getGroupStatistics = async (groupId, userId) => {
     throw new NotFoundError("Group not found or access denied");
   }
 
-  // Get all transactions
+  
   const transactions = await Transaction.find({
     group: groupId,
     isDeleted: false,
   });
 
-  // Calculate statistics
+  
   const totalExpenses = transactions
     .filter((t) => t.category === "EXPENSE")
     .reduce((sum, t) => sum + t.totalAmount, 0);
@@ -40,7 +40,7 @@ export const getGroupStatistics = async (groupId, userId) => {
     (t) => t.category === "SETTLEMENT",
   ).length;
 
-  // Get member statistics
+  
   const memberStats = {};
   group.members.forEach((m) => {
     memberStats[m.user.toString()] = {
@@ -65,7 +65,7 @@ export const getGroupStatistics = async (groupId, userId) => {
     });
   });
 
-  // Get current balances
+  
   const balances = await Balance.find({ group: groupId }).populate(
     "from to",
     "name email",
@@ -73,7 +73,7 @@ export const getGroupStatistics = async (groupId, userId) => {
 
   const totalOutstanding = balances.reduce((sum, b) => sum + b.amount, 0);
 
-  // Get recent activity
+  
   const recentTransactions = await Transaction.find({
     group: groupId,
     isDeleted: false,
@@ -99,7 +99,7 @@ export const getGroupStatistics = async (groupId, userId) => {
 };
 
 export const getUserStatistics = async (userId) => {
-  // Get all groups user is part of
+  
   const groups = await Group.find({
     "members.user": userId,
     isActive: true,
@@ -107,7 +107,7 @@ export const getUserStatistics = async (userId) => {
 
   const groupIds = groups.map((g) => g._id);
 
-  // Get user's transactions
+  
   const paidTransactions = await Transaction.find({
     group: { $in: groupIds },
     paidBy: userId,
@@ -132,7 +132,7 @@ export const getUserStatistics = async (userId) => {
     }
   });
 
-  // Get balances involving user
+  
   const balancesOwed = await Balance.find({
     group: { $in: groupIds },
     from: userId,

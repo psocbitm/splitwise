@@ -1,5 +1,5 @@
-// backend/src/models/user.model.js
-// FIXED: Proper toJSON that keeps _id and removes __v
+
+
 
 import mongoose from "mongoose";
 import bcrypt from "bcryptjs";
@@ -33,21 +33,21 @@ userSchema.methods.matchPassword = async function (password) {
   return await bcrypt.compare(password, this.password);
 };
 
-// FIXED: Proper toJSON that converts _id to string and removes sensitive fields
+
 userSchema.methods.toJSON = function () {
   const obj = this.toObject();
 
-  // Remove sensitive fields
+  
   delete obj.password;
   delete obj.__v;
 
-  // Convert _id to string for consistency
+  
   obj._id = obj._id.toString();
 
   return obj;
 };
 
-// FIXED: Add transform option to schema for automatic conversion
+
 userSchema.set("toJSON", {
   transform: function (doc, ret) {
     ret._id = ret._id.toString();

@@ -1,5 +1,5 @@
-// backend/src/validators/transaction.validator.js
-// FIXED: Added validation to ensure paidBy is in splits for EXPENSE
+
+
 
 import Joi from "joi";
 
@@ -27,12 +27,12 @@ export const createTransactionSchema = Joi.object({
       const paidBy = helpers.state.ancestors[0].paidBy;
       const category = helpers.state.ancestors[0].category;
 
-      // Check sum equals total
+      
       if (sum !== total) {
         return helpers.error("custom.splitSum");
       }
 
-      // Check for duplicate users in splits
+      
       const userIds = value.map((s) => s.user);
       const uniqueUsers = new Set(userIds);
 
@@ -40,7 +40,7 @@ export const createTransactionSchema = Joi.object({
         return helpers.error("custom.duplicateSplits");
       }
 
-      // FIXED: For EXPENSE, verify paidBy is in splits (paying for themselves too)
+      
       if (category === "EXPENSE") {
         const paidByInSplits = userIds.some(
           (userId) => userId.toString() === paidBy.toString(),
@@ -51,12 +51,12 @@ export const createTransactionSchema = Joi.object({
         }
       }
 
-      // Settlement validation
+      
       if (category === "SETTLEMENT") {
         if (value.length !== 1 || value[0].owedAmount <= 0) {
           return helpers.error("custom.settlement");
         }
-        // Settlement: paidBy pays, split[0].user receives
+        
         if (value[0].user === paidBy) {
           return helpers.error("custom.settlementSelf");
         }
@@ -82,21 +82,21 @@ export const updateTransactionSchema = Joi.object({
 })
   .min(1)
   .custom((value, helpers) => {
-    // If both splits and totalAmount updated, validate they match
+    
     if (value.splits && value.totalAmount) {
       const sum = value.splits.reduce((a, s) => a + s.owedAmount, 0);
       if (sum !== value.totalAmount) {
         return helpers.error("custom.splitSum");
       }
 
-      // Check for duplicates in updated splits
+      
       const userIds = value.splits.map((s) => s.user);
       const uniqueUsers = new Set(userIds);
       if (userIds.length !== uniqueUsers.size) {
         return helpers.error("custom.duplicateSplits");
       }
     }
-    // If only one is updated, must update both
+    
     if (
       (value.splits && !value.totalAmount) ||
       (!value.splits && value.totalAmount)

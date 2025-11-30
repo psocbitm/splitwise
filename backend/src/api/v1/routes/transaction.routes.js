@@ -1,4 +1,4 @@
-// backend/src/api/v1/routes/transaction.routes.js
+
 import { Router } from "express";
 import * as txCtrl from "../controllers/transaction.controller.js";
 import { protect } from "../../../middleware/auth.middleware.js";
@@ -8,14 +8,14 @@ import {
   updateTransactionSchema,
 } from "../../../validators/transaction.validator.js";
 
-const router = Router({ mergeParams: true }); // important for :groupId
+const router = Router({ mergeParams: true }); 
 
 router.use(protect);
 
-// Get balances before individual transaction routes
+
 router.route("/balances").get(txCtrl.getGroupBalances);
 
-// NEW: Balance preview endpoint - must be before /:id routes
+
 router.route("/balances/preview").get(txCtrl.getBalancesPreviewCtrl);
 
 router

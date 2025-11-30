@@ -1,5 +1,5 @@
-// backend/src/utils/recalculateBalances.js
-// FIXED: Corrected non-simplified to show ALL individual debts (no netting)
+
+
 
 import Balance from "../models/balance.model.js";
 import Transaction from "../models/transaction.model.js";
@@ -20,7 +20,7 @@ export const recalculateBalances = async (groupId) => {
   const balancesToInsert = [];
 
   if (group.simplifyDebts) {
-    // ───── SIMPLIFIED: Minimize number of transactions (greedy matching) ─────
+    
     const net = {};
 
     for (const tx of transactions) {
@@ -59,8 +59,8 @@ export const recalculateBalances = async (groupId) => {
       if (c.amount < 1) j++;
     }
   } else {
-    // ───── NON-SIMPLIFIED: Show ALL individual debts, NO netting ─────
-    // Use canonical pair mapping (userX_userY) to aggregate debts
+    
+    
     const pairDebts = {};
 
     for (const tx of transactions) {
@@ -69,8 +69,8 @@ export const recalculateBalances = async (groupId) => {
       for (const split of tx.splits) {
         const debtor = split.user.toString();
 
-        if (debtor === creditor) continue; // Skip self-payments
-        if (split.owedAmount < 1) continue; // Skip zero amounts
+        if (debtor === creditor) continue; 
+        if (split.owedAmount < 1) continue; 
 
         const [u1, u2] = [debtor, creditor].sort();
         const key = `${u1}_${u2}`;

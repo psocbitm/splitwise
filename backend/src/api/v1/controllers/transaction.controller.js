@@ -1,4 +1,4 @@
-// backend/src/api/v1/controllers/transaction.controller.js
+
 import {
   createTransaction,
   getTransactions,
@@ -58,7 +58,7 @@ export const getGroupBalances = handle(async (req, res) => {
   res.json({ status: "success", data: { balances } });
 });
 
-// NEW: Preview balances with different simplification setting
+
 export const getBalancesPreviewCtrl = handle(async (req, res) => {
   const { groupId } = req.params;
   const simplifyDebts = req.query.simplifyDebts === "true";

@@ -1,5 +1,5 @@
-// backend/src/api/v1/services/group.service.js
-// FIXED: Added duplicate checking within same request
+
+
 
 import { BadRequestError } from "../../../errors/bad-request.error.js";
 import { NotFoundError } from "../../../errors/not-found.error.js";
@@ -15,13 +15,13 @@ export const createGroup = async (
   userId,
   { simplifyDebts = true, memberIds = [] } = {},
 ) => {
-  // FIXED: Check for duplicates within the request itself
+  
   const uniqueMemberIds = [...new Set(memberIds)];
   if (uniqueMemberIds.length !== memberIds.length) {
     throw new BadRequestError("Duplicate user IDs in request");
   }
 
-  // Validate users exist
+  
   if (uniqueMemberIds.length > 0) {
     const users = await User.find({ _id: { $in: uniqueMemberIds } });
     if (users.length !== uniqueMemberIds.length) {
@@ -29,7 +29,7 @@ export const createGroup = async (
     }
   }
 
-  // Remove creator from member list to avoid duplication
+  
   const filteredMemberIds = uniqueMemberIds.filter(
     (id) => id.toString() !== userId.toString(),
   );
@@ -80,7 +80,7 @@ export const updateGroup = async (groupId, userId, updates) => {
     throw new UnauthorizedError("Only creator can update group settings");
   }
 
-  // Prevent updating sensitive fields
+  
   const allowedUpdates = ["name", "description", "simplifyDebts"];
   const filteredUpdates = {};
 
@@ -93,7 +93,7 @@ export const updateGroup = async (groupId, userId, updates) => {
   Object.assign(group, filteredUpdates);
   await group.save();
 
-  // If simplifyDebts setting changed, recalculate balances
+  
   if (updates.simplifyDebts !== undefined) {
     await recalculateBalances(groupId);
   }
@@ -109,7 +109,7 @@ export const deleteGroup = async (groupId, userId) => {
     throw new NotFoundError("Group not found or you're not the creator");
   }
 
-  // Check if there are unsettled balances
+  
   const balances = await Balance.find({ group: groupId, amount: { $gt: 0 } });
   if (balances.length > 0) {
     throw new BadRequestError(
@@ -133,7 +133,7 @@ export const addMembers = async (groupId, userId, newUserIds) => {
     throw new NotFoundError("Group not found");
   }
 
-  // Only admins can add members
+  
   const member = group.members.find(
     (m) => m.user.toString() === userId.toString(),
   );
@@ -141,19 +141,19 @@ export const addMembers = async (groupId, userId, newUserIds) => {
     throw new UnauthorizedError("Only admins can add members");
   }
 
-  // FIXED: Check for duplicates within request itself
+  
   const uniqueNewUserIds = [...new Set(newUserIds)];
   if (uniqueNewUserIds.length !== newUserIds.length) {
     throw new BadRequestError("Duplicate user IDs in request");
   }
 
-  // Check if users exist
+  
   const users = await User.find({ _id: { $in: uniqueNewUserIds } });
   if (users.length !== uniqueNewUserIds.length) {
     throw new BadRequestError("One or more user IDs are invalid");
   }
 
-  // Prevent duplicates with existing members
+  
   const existingUserIds = group.members.map((m) => m.user.toString());
   const duplicates = uniqueNewUserIds.filter((id) =>
     existingUserIds.includes(id.toString()),
@@ -185,7 +185,7 @@ export const removeMember = async (groupId, userId, memberIdToRemove) => {
     throw new NotFoundError("Group not found");
   }
 
-  // Only admins can remove members (or members can remove themselves)
+  
   const requester = group.members.find(
     (m) => m.user.toString() === userId.toString(),
   );
@@ -195,12 +195,12 @@ export const removeMember = async (groupId, userId, memberIdToRemove) => {
     throw new UnauthorizedError("Only admins can remove other members");
   }
 
-  // Creator cannot be removed
+  
   if (group.createdBy.toString() === memberIdToRemove) {
     throw new BadRequestError("Creator cannot be removed from group");
   }
 
-  // Check if member has unsettled balances
+  
   const hasBalances = await Balance.findOne({
     group: groupId,
     $or: [{ from: memberIdToRemove }, { to: memberIdToRemove }],
@@ -223,7 +223,7 @@ export const removeMember = async (groupId, userId, memberIdToRemove) => {
   group.members.pull({ _id: member._id });
   await group.save();
 
-  // If no members left, deactivate
+  
   if (group.members.length === 0) {
     group.isActive = false;
     await group.save();
@@ -244,7 +244,7 @@ export const leaveGroup = async (groupId, userId) => {
     throw new BadRequestError("Creator cannot leave group. Delete it instead.");
   }
 
-  // Check for unsettled balances
+  
   const hasBalances = await Balance.findOne({
     group: groupId,
     $or: [{ from: userId }, { to: userId }],
