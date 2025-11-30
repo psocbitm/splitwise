@@ -59,62 +59,20 @@ export const recalculateBalances = async (groupId) => {
       if (c.amount < 1) j++;
     }
   } else {
-    // ───── NON-SIMPLIFIED: Pairwise netting ONLY (no group-level simplification) ─────
-    // FIXED: Net opposite-direction debts between same pairs, but don't simplify cycles
-
-    const pairwiseDebts = {}; // pairwiseDebts[key] = amount
-
+    // NON-SIMPLIFIED: Show ALL individual debts, NO netting at all
     for (const tx of transactions) {
       const creditor = tx.paidBy.toString();
-
       for (const split of tx.splits) {
         const debtor = split.user.toString();
-
         if (debtor === creditor) continue; // Skip self-payments
+        if (split.owedAmount < 1) continue; // Skip zero amounts
 
-        // Create a canonical key for this pair (smaller ID first)
-        const [userA, userB] = [debtor, creditor].sort();
-        const key = `${userA}:${userB}`;
-
-        if (!pairwiseDebts[key]) {
-          pairwiseDebts[key] = {
-            userA,
-            userB,
-            aOwesB: 0,
-            bOwesA: 0,
-          };
-        }
-
-        // Track who owes whom in this pair
-        if (debtor === userA) {
-          pairwiseDebts[key].aOwesB += split.owedAmount;
-        } else {
-          pairwiseDebts[key].bOwesA += split.owedAmount;
-        }
-      }
-    }
-
-    // Create balance records with pairwise netting
-    for (const pair of Object.values(pairwiseDebts)) {
-      const netAmount = pair.aOwesB - pair.bOwesA;
-
-      if (Math.abs(netAmount) < 1) continue; // Skip if settled
-
-      if (netAmount > 0) {
-        // A owes B
+        // Create a balance entry for EVERY debt
         balancesToInsert.push({
           group: groupId,
-          from: pair.userA,
-          to: pair.userB,
-          amount: netAmount,
-        });
-      } else {
-        // B owes A
-        balancesToInsert.push({
-          group: groupId,
-          from: pair.userB,
-          to: pair.userA,
-          amount: -netAmount,
+          from: debtor,
+          to: creditor,
+          amount: split.owedAmount,
         });
       }
     }
