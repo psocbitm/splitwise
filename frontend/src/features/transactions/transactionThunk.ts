@@ -122,6 +122,7 @@ export const fetchGroupBalances = createAsyncThunk<
 >("transactions/fetchGroupBalances", async (groupId, { rejectWithValue }) => {
   try {
     const res = await api.get(`/groups/${groupId}/transactions/balances`);
+    console.log(res);
     return res.data.data.balances;
   } catch (err) {
     return rejectWithValue(getErrorMessage(err));

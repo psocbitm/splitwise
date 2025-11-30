@@ -23,22 +23,20 @@ export const Layout = ({ children }: { children: React.ReactNode }) => {
             <nav className="flex items-center gap-6">
               <Link
                 to="/dashboard"
-                className={`text-sm ${
-                  isActive("/dashboard")
-                    ? "text-sky-400"
-                    : "text-slate-400 hover:text-slate-200"
-                }`}
+                className={`text-sm ${isActive("/dashboard")
+                  ? "text-sky-400"
+                  : "text-slate-400 hover:text-slate-200"
+                  }`}
               >
                 Dashboard
               </Link>
               <Link
                 to="/groups"
-                className={`text-sm ${
-                  isActive("/groups") ||
+                className={`text-sm ${isActive("/groups") ||
                   location.pathname.startsWith("/groups/")
-                    ? "text-sky-400"
-                    : "text-slate-400 hover:text-slate-200"
-                }`}
+                  ? "text-sky-400"
+                  : "text-slate-400 hover:text-slate-200"
+                  }`}
               >
                 Groups
               </Link>
@@ -53,9 +51,8 @@ export const Layout = ({ children }: { children: React.ReactNode }) => {
                   </div>
                   <span className="text-sm text-slate-300">{user.name}</span>
                   <svg
-                    className={`w-4 h-4 text-slate-400 transition-transform ${
-                      showUserMenu ? "rotate-180" : ""
-                    }`}
+                    className={`w-4 h-4 text-slate-400 transition-transform ${showUserMenu ? "rotate-180" : ""
+                      }`}
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"
@@ -108,7 +105,7 @@ export const Layout = ({ children }: { children: React.ReactNode }) => {
           )}
         </div>
       </header>
-      <main className="flex-1 max-w-6xl mx-auto w-full px-4 py-6">
+      <main className="flex flex-1 max-w-6xl mx-auto w-full px-4 items-center">
         {children}
       </main>
       <footer className="border-t border-slate-800 py-4 px-4">

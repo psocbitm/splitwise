@@ -104,21 +104,19 @@ export const UserProfilePage = () => {
         <div className="flex gap-6">
           <button
             onClick={() => setActiveTab("profile")}
-            className={`pb-3 border-b-2 transition ${
-              activeTab === "profile"
-                ? "border-sky-500 text-sky-400"
-                : "border-transparent text-slate-400 hover:text-slate-300"
-            }`}
+            className={`pb-3 border-b-2 transition ${activeTab === "profile"
+              ? "border-sky-500 text-sky-400"
+              : "border-transparent text-slate-400 hover:text-slate-300"
+              }`}
           >
             Profile
           </button>
           <button
             onClick={() => setActiveTab("password")}
-            className={`pb-3 border-b-2 transition ${
-              activeTab === "password"
-                ? "border-sky-500 text-sky-400"
-                : "border-transparent text-slate-400 hover:text-slate-300"
-            }`}
+            className={`pb-3 border-b-2 transition ${activeTab === "password"
+              ? "border-sky-500 text-sky-400"
+              : "border-transparent text-slate-400 hover:text-slate-300"
+              }`}
           >
             Password
           </button>

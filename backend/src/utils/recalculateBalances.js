@@ -59,20 +59,54 @@ export const recalculateBalances = async (groupId) => {
       if (c.amount < 1) j++;
     }
   } else {
-    // NON-SIMPLIFIED: Show ALL individual debts, NO netting at all
+    // ───── NON-SIMPLIFIED: Show ALL individual debts, NO netting ─────
+    // Use canonical pair mapping (userX_userY) to aggregate debts
+    const pairDebts = {};
+
     for (const tx of transactions) {
       const creditor = tx.paidBy.toString();
+
       for (const split of tx.splits) {
         const debtor = split.user.toString();
+
         if (debtor === creditor) continue; // Skip self-payments
         if (split.owedAmount < 1) continue; // Skip zero amounts
 
-        // Create a balance entry for EVERY debt
+        const [u1, u2] = [debtor, creditor].sort();
+        const key = `${u1}_${u2}`;
+
+        if (!pairDebts[key]) {
+          pairDebts[key] = {
+            u1,
+            u2,
+            u1OwesU2: 0,
+            u2OwesU1: 0,
+          };
+        }
+
+        if (debtor === u1) {
+          pairDebts[key].u1OwesU2 += split.owedAmount;
+        } else {
+          pairDebts[key].u2OwesU1 += split.owedAmount;
+        }
+      }
+    }
+
+    for (const pair of Object.values(pairDebts)) {
+      if (pair.u1OwesU2 > 0) {
         balancesToInsert.push({
           group: groupId,
-          from: debtor,
-          to: creditor,
-          amount: split.owedAmount,
+          from: pair.u1,
+          to: pair.u2,
+          amount: pair.u1OwesU2,
+        });
+      }
+      if (pair.u2OwesU1 > 0) {
+        balancesToInsert.push({
+          group: groupId,
+          from: pair.u2,
+          to: pair.u1,
+          amount: pair.u2OwesU1,
         });
       }
     }

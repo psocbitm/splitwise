@@ -84,8 +84,8 @@ export const getBalancesPreview = async (groupId, userId, simplifyDebts) => {
       if (c.amount < 1) j++;
     }
   } else {
-    // ───── NON-SIMPLIFIED: Pairwise netting ONLY ─────
-    const pairwiseDebts = {};
+    // ───── NON-SIMPLIFIED: Show ALL individual debts, NO netting ─────
+    const pairDebts = {};
 
     for (const tx of transactions) {
       const creditor = tx.paidBy.toString();
@@ -93,44 +93,42 @@ export const getBalancesPreview = async (groupId, userId, simplifyDebts) => {
       for (const split of tx.splits) {
         const debtor = split.user.toString();
 
-        if (debtor === creditor) continue;
+        if (debtor === creditor) continue; // Skip self-payments
+        if (split.owedAmount < 1) continue; // Skip zero amounts
 
-        const [userA, userB] = [debtor, creditor].sort();
-        const key = `${userA}:${userB}`;
+        const [u1, u2] = [debtor, creditor].sort();
+        const key = `${u1}_${u2}`;
 
-        if (!pairwiseDebts[key]) {
-          pairwiseDebts[key] = {
-            userA,
-            userB,
-            aOwesB: 0,
-            bOwesA: 0,
+        if (!pairDebts[key]) {
+          pairDebts[key] = {
+            u1,
+            u2,
+            u1OwesU2: 0,
+            u2OwesU1: 0,
           };
         }
 
-        if (debtor === userA) {
-          pairwiseDebts[key].aOwesB += split.owedAmount;
+        if (debtor === u1) {
+          pairDebts[key].u1OwesU2 += split.owedAmount;
         } else {
-          pairwiseDebts[key].bOwesA += split.owedAmount;
+          pairDebts[key].u2OwesU1 += split.owedAmount;
         }
       }
     }
 
-    for (const pair of Object.values(pairwiseDebts)) {
-      const netAmount = pair.aOwesB - pair.bOwesA;
-
-      if (Math.abs(netAmount) < 1) continue;
-
-      if (netAmount > 0) {
+    for (const pair of Object.values(pairDebts)) {
+      if (pair.u1OwesU2 > 0) {
         balances.push({
-          from: pair.userA,
-          to: pair.userB,
-          amount: netAmount,
+          from: pair.u1,
+          to: pair.u2,
+          amount: pair.u1OwesU2,
         });
-      } else {
+      }
+      if (pair.u2OwesU1 > 0) {
         balances.push({
-          from: pair.userB,
-          to: pair.userA,
-          amount: -netAmount,
+          from: pair.u2,
+          to: pair.u1,
+          amount: pair.u2OwesU1,
         });
       }
     }

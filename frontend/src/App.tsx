@@ -6,7 +6,7 @@ import { ProtectedRoute } from "./components/ProtectedRoute";
 import { LandingPage } from "./pages/LandingPage";
 import { DashboardPage } from "./pages/DashboardPage";
 import { AuthPage } from "./pages/AuthPage";
-import { GroupsPage } from "./components/groups/GroupsPage";
+import { GroupsPage } from "./pages/GroupsPage";
 import { GroupDetailPage } from "./pages/GroupDetailPage";
 import { UserProfilePage } from "./pages/UserProfilePage";
 import { useAppDispatch } from "./app/hooks";

@@ -91,7 +91,7 @@ export const GroupDetailPage = () => {
   const isAdmin = userMember?.role === "admin";
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 py-8 w-screen">
       {/* Header */}
       <div className="flex items-start justify-between">
         <div>
@@ -159,31 +159,28 @@ export const GroupDetailPage = () => {
         <div className="flex gap-6">
           <button
             onClick={() => setActiveTab("transactions")}
-            className={`pb-3 border-b-2 transition ${
-              activeTab === "transactions"
-                ? "border-sky-500 text-sky-400"
-                : "border-transparent text-slate-400 hover:text-slate-300"
-            }`}
+            className={`pb-3 border-b-2 transition ${activeTab === "transactions"
+              ? "border-sky-500 text-sky-400"
+              : "border-transparent text-slate-400 hover:text-slate-300"
+              }`}
           >
             Transactions
           </button>
           <button
             onClick={() => setActiveTab("balances")}
-            className={`pb-3 border-b-2 transition ${
-              activeTab === "balances"
-                ? "border-sky-500 text-sky-400"
-                : "border-transparent text-slate-400 hover:text-slate-300"
-            }`}
+            className={`pb-3 border-b-2 transition ${activeTab === "balances"
+              ? "border-sky-500 text-sky-400"
+              : "border-transparent text-slate-400 hover:text-slate-300"
+              }`}
           >
             Balances
           </button>
           <button
             onClick={() => setActiveTab("members")}
-            className={`pb-3 border-b-2 transition ${
-              activeTab === "members"
-                ? "border-sky-500 text-sky-400"
-                : "border-transparent text-slate-400 hover:text-slate-300"
-            }`}
+            className={`pb-3 border-b-2 transition ${activeTab === "members"
+              ? "border-sky-500 text-sky-400"
+              : "border-transparent text-slate-400 hover:text-slate-300"
+              }`}
           >
             Members
           </button>

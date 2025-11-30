@@ -1,10 +1,10 @@
 // src/pages/GroupsPage.tsx
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
-import { useAppDispatch, useAppSelector } from "../../app/hooks";
-import { fetchGroups } from "../../features/groups/groupThunk";
-import { Spinner } from "../Spinner";
-import { CreateGroupModal } from "./CreateGroupModal";
+import { useAppDispatch, useAppSelector } from "../app/hooks";
+import { fetchGroups } from "../features/groups/groupThunk";
+import { Spinner } from "../components/Spinner";
+import { CreateGroupModal } from "../components/groups/CreateGroupModal";
 
 export const GroupsPage = () => {
   const dispatch = useAppDispatch();
@@ -22,7 +22,7 @@ export const GroupsPage = () => {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 w-screen">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-semibold">Your Groups</h1>
         <button

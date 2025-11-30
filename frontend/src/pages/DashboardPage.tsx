@@ -13,7 +13,7 @@ export const DashboardPage = () => {
   >("overview");
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 w-full py-8">
       <div>
         <h1 className="text-2xl font-semibold mb-2">
           Welcome back, {user?.name}!
@@ -28,31 +28,28 @@ export const DashboardPage = () => {
         <div className="flex gap-6">
           <button
             onClick={() => setActiveTab("overview")}
-            className={`pb-3 border-b-2 transition ${
-              activeTab === "overview"
-                ? "border-sky-500 text-sky-400"
-                : "border-transparent text-slate-400 hover:text-slate-300"
-            }`}
+            className={`pb-3 border-b-2 transition ${activeTab === "overview"
+              ? "border-sky-500 text-sky-400"
+              : "border-transparent text-slate-400 hover:text-slate-300"
+              }`}
           >
             Overview
           </button>
           <button
             onClick={() => setActiveTab("balances")}
-            className={`pb-3 border-b-2 transition ${
-              activeTab === "balances"
-                ? "border-sky-500 text-sky-400"
-                : "border-transparent text-slate-400 hover:text-slate-300"
-            }`}
+            className={`pb-3 border-b-2 transition ${activeTab === "balances"
+              ? "border-sky-500 text-sky-400"
+              : "border-transparent text-slate-400 hover:text-slate-300"
+              }`}
           >
             Balances
           </button>
           <button
             onClick={() => setActiveTab("activity")}
-            className={`pb-3 border-b-2 transition ${
-              activeTab === "activity"
-                ? "border-sky-500 text-sky-400"
-                : "border-transparent text-slate-400 hover:text-slate-300"
-            }`}
+            className={`pb-3 border-b-2 transition ${activeTab === "activity"
+              ? "border-sky-500 text-sky-400"
+              : "border-transparent text-slate-400 hover:text-slate-300"
+              }`}
           >
             Activity
           </button>

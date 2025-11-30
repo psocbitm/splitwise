@@ -8,6 +8,7 @@ import Group from "../../../models/group.model.js";
 import User from "../../../models/user.model.js";
 import Transaction from "../../../models/transaction.model.js";
 import Balance from "../../../models/balance.model.js";
+import { recalculateBalances } from "../../../utils/recalculateBalances.js";
 
 export const createGroup = async (
   name,
@@ -91,6 +92,11 @@ export const updateGroup = async (groupId, userId, updates) => {
 
   Object.assign(group, filteredUpdates);
   await group.save();
+
+  // If simplifyDebts setting changed, recalculate balances
+  if (updates.simplifyDebts !== undefined) {
+    await recalculateBalances(groupId);
+  }
 
   return await Group.findById(group._id)
     .populate("members.user", "name email avatar")
