@@ -1,4 +1,6 @@
 // backend/src/api/v1/services/group.service.js
+// FIXED: Added duplicate checking within same request
+
 import { BadRequestError } from "../../../errors/bad-request.error.js";
 import { NotFoundError } from "../../../errors/not-found.error.js";
 import { UnauthorizedError } from "../../../errors/unauthorized.error.js";
@@ -12,22 +14,28 @@ export const createGroup = async (
   userId,
   { simplifyDebts = true, memberIds = [] } = {},
 ) => {
+  // FIXED: Check for duplicates within the request itself
+  const uniqueMemberIds = [...new Set(memberIds)];
+  if (uniqueMemberIds.length !== memberIds.length) {
+    throw new BadRequestError("Duplicate user IDs in request");
+  }
+
   // Validate users exist
-  if (memberIds.length > 0) {
-    const users = await User.find({ _id: { $in: memberIds } });
-    if (users.length !== memberIds.length) {
+  if (uniqueMemberIds.length > 0) {
+    const users = await User.find({ _id: { $in: uniqueMemberIds } });
+    if (users.length !== uniqueMemberIds.length) {
       throw new BadRequestError("One or more user IDs are invalid");
     }
   }
 
-  // FIXED: Remove duplicates and ensure creator is not duplicated
-  const uniqueMemberIds = [
-    ...new Set(memberIds.filter((id) => id.toString() !== userId.toString())),
-  ];
+  // Remove creator from member list to avoid duplication
+  const filteredMemberIds = uniqueMemberIds.filter(
+    (id) => id.toString() !== userId.toString(),
+  );
 
   const members = [
     { user: userId, role: "admin", joinedAt: new Date() },
-    ...uniqueMemberIds.map((id) => ({ user: id, joinedAt: new Date() })),
+    ...filteredMemberIds.map((id) => ({ user: id, joinedAt: new Date() })),
   ];
 
   const group = await Group.create({
@@ -71,7 +79,7 @@ export const updateGroup = async (groupId, userId, updates) => {
     throw new UnauthorizedError("Only creator can update group settings");
   }
 
-  // FIXED: Prevent updating sensitive fields
+  // Prevent updating sensitive fields
   const allowedUpdates = ["name", "description", "simplifyDebts"];
   const filteredUpdates = {};
 
@@ -95,7 +103,7 @@ export const deleteGroup = async (groupId, userId) => {
     throw new NotFoundError("Group not found or you're not the creator");
   }
 
-  // FIXED: Check if there are unsettled balances
+  // Check if there are unsettled balances
   const balances = await Balance.find({ group: groupId, amount: { $gt: 0 } });
   if (balances.length > 0) {
     throw new BadRequestError(
@@ -119,7 +127,7 @@ export const addMembers = async (groupId, userId, newUserIds) => {
     throw new NotFoundError("Group not found");
   }
 
-  // FIXED: Only admins can add members
+  // Only admins can add members
   const member = group.members.find(
     (m) => m.user.toString() === userId.toString(),
   );
@@ -127,22 +135,28 @@ export const addMembers = async (groupId, userId, newUserIds) => {
     throw new UnauthorizedError("Only admins can add members");
   }
 
+  // FIXED: Check for duplicates within request itself
+  const uniqueNewUserIds = [...new Set(newUserIds)];
+  if (uniqueNewUserIds.length !== newUserIds.length) {
+    throw new BadRequestError("Duplicate user IDs in request");
+  }
+
   // Check if users exist
-  const users = await User.find({ _id: { $in: newUserIds } });
-  if (users.length !== newUserIds.length) {
+  const users = await User.find({ _id: { $in: uniqueNewUserIds } });
+  if (users.length !== uniqueNewUserIds.length) {
     throw new BadRequestError("One or more user IDs are invalid");
   }
 
-  // Prevent duplicates
+  // Prevent duplicates with existing members
   const existingUserIds = group.members.map((m) => m.user.toString());
-  const duplicates = newUserIds.filter((id) =>
+  const duplicates = uniqueNewUserIds.filter((id) =>
     existingUserIds.includes(id.toString()),
   );
   if (duplicates.length > 0) {
     throw new BadRequestError("Some users are already in the group");
   }
 
-  const newMembers = newUserIds.map((id) => ({
+  const newMembers = uniqueNewUserIds.map((id) => ({
     user: id,
     joinedAt: new Date(),
   }));
@@ -165,7 +179,7 @@ export const removeMember = async (groupId, userId, memberIdToRemove) => {
     throw new NotFoundError("Group not found");
   }
 
-  // FIXED: Only admins can remove members (or members can remove themselves)
+  // Only admins can remove members (or members can remove themselves)
   const requester = group.members.find(
     (m) => m.user.toString() === userId.toString(),
   );
@@ -180,7 +194,7 @@ export const removeMember = async (groupId, userId, memberIdToRemove) => {
     throw new BadRequestError("Creator cannot be removed from group");
   }
 
-  // FIXED: Check if member has unsettled balances
+  // Check if member has unsettled balances
   const hasBalances = await Balance.findOne({
     group: groupId,
     $or: [{ from: memberIdToRemove }, { to: memberIdToRemove }],
@@ -224,7 +238,7 @@ export const leaveGroup = async (groupId, userId) => {
     throw new BadRequestError("Creator cannot leave group. Delete it instead.");
   }
 
-  // FIXED: Check for unsettled balances
+  // Check for unsettled balances
   const hasBalances = await Balance.findOne({
     group: groupId,
     $or: [{ from: userId }, { to: userId }],

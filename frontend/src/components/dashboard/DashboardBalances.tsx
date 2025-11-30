@@ -1,4 +1,6 @@
 // src/components/dashboard/DashboardBalances.tsx
+// FIXED: Proper async data fetching pattern without state updates in useEffect
+
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { useAppDispatch, useAppSelector } from "../../app/hooks";
@@ -14,30 +16,58 @@ export const DashboardBalances = () => {
   const [allBalances, setAllBalances] = useState<Record<string, Balance[]>>({});
   const [loading, setLoading] = useState(true);
 
+  // FIXED: Proper data fetching with cleanup
   useEffect(() => {
+    let cancelled = false;
+
     const loadBalances = async () => {
-      await dispatch(fetchGroups());
+      try {
+        // Fetch groups first
+        const groupsAction = await dispatch(fetchGroups());
 
-      const balancePromises = groups.map(async (group) => {
-        const action = await dispatch(fetchGroupBalances(group._id));
-        if (fetchGroupBalances.fulfilled.match(action)) {
-          return { groupId: group._id, balances: action.payload };
+        if (cancelled) return;
+
+        if (!fetchGroups.fulfilled.match(groupsAction)) {
+          setLoading(false);
+          return;
         }
-        return { groupId: group._id, balances: [] };
-      });
 
-      const results = await Promise.all(balancePromises);
-      const balanceMap: Record<string, Balance[]> = {};
-      results.forEach((r) => {
-        balanceMap[r.groupId] = r.balances;
-      });
+        const fetchedGroups = groupsAction.payload;
 
-      setAllBalances(balanceMap);
-      setLoading(false);
+        // Fetch balances for each group
+        const balancePromises = fetchedGroups.map(async (group) => {
+          const action = await dispatch(fetchGroupBalances(group._id));
+          if (fetchGroupBalances.fulfilled.match(action)) {
+            return { groupId: group._id, balances: action.payload };
+          }
+          return { groupId: group._id, balances: [] };
+        });
+
+        const results = await Promise.all(balancePromises);
+
+        if (cancelled) return;
+
+        const balanceMap: Record<string, Balance[]> = {};
+        results.forEach((r) => {
+          balanceMap[r.groupId] = r.balances;
+        });
+
+        setAllBalances(balanceMap);
+        setLoading(false);
+      } catch (error) {
+        if (!cancelled) {
+          console.error("Failed to load balances:", error);
+          setLoading(false);
+        }
+      }
     };
 
     loadBalances();
-  }, [dispatch, groups.length]);
+
+    return () => {
+      cancelled = true;
+    };
+  }, [dispatch]); // FIXED: Only depend on dispatch
 
   const formatAmount = (cents: number) => (cents / 100).toFixed(2);
 

@@ -11,7 +11,6 @@ export const Layout = ({ children }: { children: React.ReactNode }) => {
   const [showUserMenu, setShowUserMenu] = useState(false);
 
   const isActive = (path: string) => location.pathname === path;
-
   return (
     <div className="min-h-screen flex flex-col bg-slate-950 text-slate-50">
       <header className="border-b border-slate-800">

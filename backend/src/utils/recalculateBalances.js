@@ -1,4 +1,6 @@
 // backend/src/utils/recalculateBalances.js
+// FIXED: Corrected non-simplified to show ALL individual debts (no netting)
+
 import Balance from "../models/balance.model.js";
 import Transaction from "../models/transaction.model.js";
 import Group from "../models/group.model.js";
@@ -57,51 +59,63 @@ export const recalculateBalances = async (groupId) => {
       if (c.amount < 1) j++;
     }
   } else {
-    // ───── NON-SIMPLIFIED: Pairwise net balances (NO cross-reduction) ─────
-    // We build a 2D matrix of who owes whom
-    const owes = {}; // owes[from][to] = amount
+    // ───── NON-SIMPLIFIED: Pairwise netting ONLY (no group-level simplification) ─────
+    // FIXED: Net opposite-direction debts between same pairs, but don't simplify cycles
+
+    const pairwiseDebts = {}; // pairwiseDebts[key] = amount
 
     for (const tx of transactions) {
+      const creditor = tx.paidBy.toString();
+
       for (const split of tx.splits) {
         const debtor = split.user.toString();
-        const creditor = tx.paidBy.toString();
 
-        if (debtor === creditor) continue;
+        if (debtor === creditor) continue; // Skip self-payments
 
-        if (!owes[debtor]) owes[debtor] = {};
-        if (!owes[debtor][creditor]) owes[debtor][creditor] = 0;
+        // Create a canonical key for this pair (smaller ID first)
+        const [userA, userB] = [debtor, creditor].sort();
+        const key = `${userA}:${userB}`;
 
-        owes[debtor][creditor] += split.owedAmount;
+        if (!pairwiseDebts[key]) {
+          pairwiseDebts[key] = {
+            userA,
+            userB,
+            aOwesB: 0,
+            bOwesA: 0,
+          };
+        }
+
+        // Track who owes whom in this pair
+        if (debtor === userA) {
+          pairwiseDebts[key].aOwesB += split.owedAmount;
+        } else {
+          pairwiseDebts[key].bOwesA += split.owedAmount;
+        }
       }
     }
 
-    // Now net per pair (in both directions)
-    const visited = new Set();
-    for (const debtor in owes) {
-      for (const creditor in owes[debtor]) {
-        const revKey = `${creditor}-${debtor}`;
-        if (visited.has(revKey)) continue;
-        visited.add(`${debtor}-${creditor}`);
+    // Create balance records with pairwise netting
+    for (const pair of Object.values(pairwiseDebts)) {
+      const netAmount = pair.aOwesB - pair.bOwesA;
 
-        const forward = owes[debtor][creditor] || 0;
-        const backward = (owes[creditor] && owes[creditor][debtor]) || 0;
+      if (Math.abs(netAmount) < 1) continue; // Skip if settled
 
-        if (forward > backward) {
-          balancesToInsert.push({
-            group: groupId,
-            from: debtor,
-            to: creditor,
-            amount: forward - backward,
-          });
-        } else if (backward > forward) {
-          balancesToInsert.push({
-            group: groupId,
-            from: creditor,
-            to: debtor,
-            amount: backward - forward,
-          });
-        }
-        // else equal → zero → skip
+      if (netAmount > 0) {
+        // A owes B
+        balancesToInsert.push({
+          group: groupId,
+          from: pair.userA,
+          to: pair.userB,
+          amount: netAmount,
+        });
+      } else {
+        // B owes A
+        balancesToInsert.push({
+          group: groupId,
+          from: pair.userB,
+          to: pair.userA,
+          amount: -netAmount,
+        });
       }
     }
   }

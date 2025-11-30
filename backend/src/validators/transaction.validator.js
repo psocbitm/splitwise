@@ -1,4 +1,6 @@
 // backend/src/validators/transaction.validator.js
+// FIXED: Added validation to ensure paidBy is in splits for EXPENSE
+
 import Joi from "joi";
 
 const objectId = Joi.string()
@@ -30,14 +32,22 @@ export const createTransactionSchema = Joi.object({
         return helpers.error("custom.splitSum");
       }
 
-      // FIXED: For EXPENSE, paidBy should be in splits (paying for themselves too)
-      // OR ensure paidBy is not double-counted
-      if (category === "EXPENSE") {
-        const userIds = value.map((s) => s.user);
-        const uniqueUsers = new Set(userIds);
+      // Check for duplicate users in splits
+      const userIds = value.map((s) => s.user);
+      const uniqueUsers = new Set(userIds);
 
-        if (userIds.length !== uniqueUsers.size) {
-          return helpers.error("custom.duplicateSplits");
+      if (userIds.length !== uniqueUsers.size) {
+        return helpers.error("custom.duplicateSplits");
+      }
+
+      // FIXED: For EXPENSE, verify paidBy is in splits (paying for themselves too)
+      if (category === "EXPENSE") {
+        const paidByInSplits = userIds.some(
+          (userId) => userId.toString() === paidBy.toString(),
+        );
+
+        if (!paidByInSplits) {
+          return helpers.error("custom.paidByNotInSplits");
         }
       }
 
@@ -60,6 +70,8 @@ export const createTransactionSchema = Joi.object({
   "custom.settlement": "Settlement must have exactly one positive split",
   "custom.settlementSelf": "Cannot settle with yourself",
   "custom.duplicateSplits": "Duplicate users in splits",
+  "custom.paidByNotInSplits":
+    "For expenses, the payer must be included in splits",
 });
 
 export const updateTransactionSchema = Joi.object({
@@ -76,6 +88,13 @@ export const updateTransactionSchema = Joi.object({
       if (sum !== value.totalAmount) {
         return helpers.error("custom.splitSum");
       }
+
+      // Check for duplicates in updated splits
+      const userIds = value.splits.map((s) => s.user);
+      const uniqueUsers = new Set(userIds);
+      if (userIds.length !== uniqueUsers.size) {
+        return helpers.error("custom.duplicateSplits");
+      }
     }
     // If only one is updated, must update both
     if (
@@ -90,4 +109,5 @@ export const updateTransactionSchema = Joi.object({
     "custom.splitSum": "Splits sum must equal totalAmount",
     "custom.splitAmountMismatch":
       "Must update both splits and totalAmount together",
+    "custom.duplicateSplits": "Duplicate users in splits",
   });

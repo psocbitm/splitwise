@@ -1,6 +1,8 @@
-// src/features/auth/authTypes.ts
+// frontend/src/features/auth/authTypes.ts
+// FIXED: Use _id to match backend MongoDB structure
+
 export interface User {
-  id: string;
+  _id: string; // FIXED: Changed from 'id' to '_id' to match backend
   name: string;
   email: string;
 }

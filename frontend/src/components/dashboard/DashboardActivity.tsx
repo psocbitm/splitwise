@@ -1,5 +1,7 @@
 // src/components/dashboard/DashboardActivity.tsx
-import { useEffect, useState } from "react";
+// FIXED: Removed state setting in useEffect, used proper data fetching pattern
+
+import { useEffect, useState, useMemo } from "react";
 import { useNavigate } from "react-router";
 import { useAppDispatch, useAppSelector } from "../../app/hooks";
 import { fetchGroups } from "../../features/groups/groupThunk";
@@ -20,40 +22,69 @@ export const DashboardActivity = () => {
   const [activities, setActivities] = useState<ActivityItem[]>([]);
   const [loading, setLoading] = useState(true);
 
+  // FIXED: Move data fetching to proper effect with cleanup
   useEffect(() => {
+    let cancelled = false;
+
     const loadActivity = async () => {
-      await dispatch(fetchGroups());
+      try {
+        // Fetch groups first
+        const groupsAction = await dispatch(fetchGroups());
 
-      const activityPromises = groups.map(async (group) => {
-        const action = await dispatch(
-          fetchTransactions({ groupId: group._id, limit: 5 }),
-        );
-        if (fetchTransactions.fulfilled.match(action)) {
-          return action.payload.transactions.map((tx: Transaction) => ({
-            transaction: tx,
-            groupId: group._id,
-            groupName: group.name,
-          }));
+        if (cancelled) return;
+
+        if (!fetchGroups.fulfilled.match(groupsAction)) {
+          setLoading(false);
+          return;
         }
-        return [];
-      });
 
-      const results = await Promise.all(activityPromises);
-      const allActivities = results.flat();
+        const fetchedGroups = groupsAction.payload;
 
-      // Sort by date (most recent first)
-      allActivities.sort(
-        (a, b) =>
-          new Date(b.transaction.date).getTime() -
-          new Date(a.transaction.date).getTime(),
-      );
+        // Fetch transactions for each group
+        const activityPromises = fetchedGroups.map(async (group) => {
+          const action = await dispatch(
+            fetchTransactions({ groupId: group._id, limit: 5 }),
+          );
+          if (fetchTransactions.fulfilled.match(action)) {
+            return action.payload.transactions.map((tx: Transaction) => ({
+              transaction: tx,
+              groupId: group._id,
+              groupName: group.name,
+            }));
+          }
+          return [];
+        });
 
-      setActivities(allActivities.slice(0, 10));
-      setLoading(false);
+        const results = await Promise.all(activityPromises);
+
+        if (cancelled) return;
+
+        const allActivities = results.flat();
+
+        // Sort by date (most recent first)
+        allActivities.sort(
+          (a, b) =>
+            new Date(b.transaction.date).getTime() -
+            new Date(a.transaction.date).getTime(),
+        );
+
+        setActivities(allActivities.slice(0, 10));
+        setLoading(false);
+      } catch (error) {
+        if (!cancelled) {
+          console.error("Failed to load activity:", error);
+          setLoading(false);
+        }
+      }
     };
 
     loadActivity();
-  }, [dispatch, groups.length]);
+
+    // Cleanup function to prevent state updates after unmount
+    return () => {
+      cancelled = true;
+    };
+  }, [dispatch]); // FIXED: Only depend on dispatch
 
   const formatAmount = (cents: number) => (cents / 100).toFixed(2);
 

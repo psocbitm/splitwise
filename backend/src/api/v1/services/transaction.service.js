@@ -1,4 +1,6 @@
 // backend/src/api/v1/services/transaction.service.js
+// FIXED: Added page number validation cap and improved logic
+
 import Transaction from "../../../models/transaction.model.js";
 import TransactionHistory from "../../../models/transactionHistory.model.js";
 import Group from "../../../models/group.model.js";
@@ -41,7 +43,7 @@ export const createTransaction = async (groupId, userId, data) => {
   const allUserIds = [paidBy, ...splits.map((s) => s.user)];
   await validateUsersInGroup(group, allUserIds);
 
-  // FIXED: Additional validation for SETTLEMENT
+  // Additional validation for SETTLEMENT
   if (category === "SETTLEMENT") {
     if (splits.length !== 1) {
       throw new BadRequestError("Settlement must have exactly one split");
@@ -87,8 +89,8 @@ export const getTransactions = async (
   });
   if (!group) throw new NotFoundError("Group not found or access denied");
 
-  // FIXED: Ensure page and limit are positive integers
-  const validPage = Math.max(1, parseInt(page) || 1);
+  // FIXED: Validate and cap page/limit values
+  const validPage = Math.max(1, Math.min(10000, parseInt(page) || 1)); // Cap at page 10000
   const validLimit = Math.max(1, Math.min(100, parseInt(limit) || 20)); // Cap at 100
 
   const skip = (validPage - 1) * validLimit;
@@ -167,7 +169,6 @@ export const updateTransaction = async (
 
   await canModifyTransaction(transaction, userId);
 
-  // FIXED: Allow updating totalAmount and splits together
   // Prevent changing immutable fields
   delete updates.group;
   delete updates.category;
@@ -253,7 +254,6 @@ export const restoreTransaction = async (groupId, transactionId, userId) => {
   };
 };
 
-// FIXED: Add transaction history retrieval
 export const getTransactionHistory = async (groupId, transactionId, userId) => {
   // Verify access
   const group = await Group.findOne({

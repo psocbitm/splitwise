@@ -10,7 +10,6 @@ export const protect = async (req, res, next) => {
     const { id } = verifyToken(token);
     const user = await User.findById(id);
     if (!user) return next(new UnauthorizedError("User not found"));
-
     req.user = user;
     next();
   } catch (err) {
