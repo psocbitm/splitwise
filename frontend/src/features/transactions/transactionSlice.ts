@@ -1,4 +1,3 @@
-// src/features/transactions/transactionSlice.ts
 import { createSlice, isAnyOf, type PayloadAction } from "@reduxjs/toolkit";
 import type { TransactionState, Transaction } from "./transactionTypes";
 import {
@@ -40,7 +39,6 @@ const transactionSlice = createSlice({
     },
   },
   extraReducers: (builder) => {
-    // Fetch transactions
     builder.addCase(
       fetchTransactions.fulfilled,
       (state, action: PayloadAction<any>) => {
@@ -51,7 +49,6 @@ const transactionSlice = createSlice({
       },
     );
 
-    // Fetch single transaction
     builder.addCase(
       fetchTransactionById.fulfilled,
       (state, action: PayloadAction<Transaction>) => {
@@ -59,7 +56,6 @@ const transactionSlice = createSlice({
       },
     );
 
-    // Create transaction
     builder.addCase(
       createTransaction.fulfilled,
       (state, action: PayloadAction<any>) => {
@@ -68,7 +64,6 @@ const transactionSlice = createSlice({
       },
     );
 
-    // Update transaction
     builder.addCase(
       updateTransaction.fulfilled,
       (state, action: PayloadAction<any>) => {
@@ -85,7 +80,6 @@ const transactionSlice = createSlice({
       },
     );
 
-    // Delete transaction
     builder.addCase(
       deleteTransaction.fulfilled,
       (state, action: PayloadAction<any>) => {
@@ -98,7 +92,6 @@ const transactionSlice = createSlice({
       },
     );
 
-    // Restore transaction
     builder.addCase(
       restoreTransaction.fulfilled,
       (state, action: PayloadAction<any>) => {
@@ -107,7 +100,6 @@ const transactionSlice = createSlice({
       },
     );
 
-    // Fetch balances
     builder.addCase(
       fetchGroupBalances.fulfilled,
       (state, action: PayloadAction<any>) => {
@@ -115,7 +107,6 @@ const transactionSlice = createSlice({
       },
     );
 
-    // Generic pending handler
     builder.addMatcher(
       isAnyOf(
         fetchTransactions.pending,
@@ -132,7 +123,6 @@ const transactionSlice = createSlice({
       },
     );
 
-    // Generic rejected handler
     builder.addMatcher(
       isAnyOf(
         fetchTransactions.rejected,
@@ -149,7 +139,6 @@ const transactionSlice = createSlice({
       },
     );
 
-    // Generic fulfilled handler
     builder.addMatcher(
       isAnyOf(
         fetchTransactions.fulfilled,

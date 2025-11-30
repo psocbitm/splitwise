@@ -1,4 +1,3 @@
-// src/components/transactions/TransactionFilters.tsx
 import { useState } from "react";
 import type { Group } from "../../features/groups/groupTypes";
 
@@ -52,7 +51,6 @@ export const TransactionFilters = ({ group, onFilterChange }: Props) => {
 
   return (
     <div className="space-y-4">
-      {/* Search Bar */}
       <div className="flex gap-3">
         <input
           type="text"
@@ -74,7 +72,6 @@ export const TransactionFilters = ({ group, onFilterChange }: Props) => {
         </button>
       </div>
 
-      {/* Filter Panel */}
       {showFilters && (
         <div className="bg-slate-950 border border-slate-800 rounded-lg p-4 space-y-4">
           <div className="flex items-center justify-between mb-2">
@@ -90,7 +87,6 @@ export const TransactionFilters = ({ group, onFilterChange }: Props) => {
           </div>
 
           <div className="grid gap-4 md:grid-cols-2">
-            {/* Category Filter */}
             <div>
               <label className="block text-xs text-slate-400 mb-1">Type</label>
               <select
@@ -104,7 +100,6 @@ export const TransactionFilters = ({ group, onFilterChange }: Props) => {
               </select>
             </div>
 
-            {/* Member Filter */}
             <div>
               <label className="block text-xs text-slate-400 mb-1">
                 Member
@@ -123,7 +118,6 @@ export const TransactionFilters = ({ group, onFilterChange }: Props) => {
               </select>
             </div>
 
-            {/* Date From */}
             <div>
               <label className="block text-xs text-slate-400 mb-1">
                 From Date
@@ -136,7 +130,6 @@ export const TransactionFilters = ({ group, onFilterChange }: Props) => {
               />
             </div>
 
-            {/* Date To */}
             <div>
               <label className="block text-xs text-slate-400 mb-1">
                 To Date

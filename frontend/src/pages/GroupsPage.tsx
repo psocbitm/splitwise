@@ -1,4 +1,3 @@
-// src/pages/GroupsPage.tsx
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { useAppDispatch, useAppSelector } from "../app/hooks";

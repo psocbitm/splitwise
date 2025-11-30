@@ -1,4 +1,3 @@
-// src/components/transactions/CreateTransactionModal.tsx
 import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -54,7 +53,6 @@ export const CreateTransactionModal = ({ group, onClose }: Props) => {
   const totalAmount = watch("totalAmount");
   const category = watch("category");
 
-  // Initialize splits when members or total amount changes
   useEffect(() => {
     if (splitType === "equal" && selectedMembers.length > 0) {
       const cents = Math.round(parseFloat(totalAmount || "0") * 100);
@@ -92,7 +90,6 @@ export const CreateTransactionModal = ({ group, onClose }: Props) => {
   const onSubmit = async (data: FormData) => {
     const cents = Math.round(parseFloat(data.totalAmount) * 100);
 
-    // Calculate splits
     const splits = customSplits.map((s) => ({
       user: s.userId,
       owedAmount: Math.round(parseFloat(s.amount) * 100),
@@ -141,7 +138,6 @@ export const CreateTransactionModal = ({ group, onClose }: Props) => {
         </h2>
 
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-          {/* Category */}
           <div>
             <label className="block text-sm mb-2">Type</label>
             <div className="flex gap-3">
@@ -166,7 +162,6 @@ export const CreateTransactionModal = ({ group, onClose }: Props) => {
             </div>
           </div>
 
-          {/* Description */}
           <div>
             <label className="block text-sm mb-1">Description</label>
             <input
@@ -183,7 +178,6 @@ export const CreateTransactionModal = ({ group, onClose }: Props) => {
             )}
           </div>
 
-          {/* Amount */}
           <div>
             <label className="block text-sm mb-1">Amount ($)</label>
             <input
@@ -200,7 +194,6 @@ export const CreateTransactionModal = ({ group, onClose }: Props) => {
             )}
           </div>
 
-          {/* Paid by */}
           <div>
             <label className="block text-sm mb-1">Paid by</label>
             <select
@@ -221,7 +214,6 @@ export const CreateTransactionModal = ({ group, onClose }: Props) => {
             )}
           </div>
 
-          {/* Date */}
           <div>
             <label className="block text-sm mb-1">Date</label>
             <input
@@ -231,7 +223,6 @@ export const CreateTransactionModal = ({ group, onClose }: Props) => {
             />
           </div>
 
-          {/* Split Configuration */}
           {!isSettlement && (
             <div className="space-y-3">
               <div className="flex items-center justify-between">
@@ -323,7 +314,6 @@ export const CreateTransactionModal = ({ group, onClose }: Props) => {
             </div>
           )}
 
-          {/* Settlement: Single recipient */}
           {isSettlement && (
             <div>
               <label className="block text-sm mb-1">Paid to</label>

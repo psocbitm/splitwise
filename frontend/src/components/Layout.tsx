@@ -1,4 +1,3 @@
-// src/components/Layout.tsx (Updated with Profile link)
 import { Link, useLocation } from "react-router";
 import { useAppDispatch, useAppSelector } from "../app/hooks";
 import { logoutUser } from "../features/auth/authThunk";
@@ -23,20 +22,22 @@ export const Layout = ({ children }: { children: React.ReactNode }) => {
             <nav className="flex items-center gap-6">
               <Link
                 to="/dashboard"
-                className={`text-sm ${isActive("/dashboard")
-                  ? "text-sky-400"
-                  : "text-slate-400 hover:text-slate-200"
-                  }`}
+                className={`text-sm ${
+                  isActive("/dashboard")
+                    ? "text-sky-400"
+                    : "text-slate-400 hover:text-slate-200"
+                }`}
               >
                 Dashboard
               </Link>
               <Link
                 to="/groups"
-                className={`text-sm ${isActive("/groups") ||
+                className={`text-sm ${
+                  isActive("/groups") ||
                   location.pathname.startsWith("/groups/")
-                  ? "text-sky-400"
-                  : "text-slate-400 hover:text-slate-200"
-                  }`}
+                    ? "text-sky-400"
+                    : "text-slate-400 hover:text-slate-200"
+                }`}
               >
                 Groups
               </Link>
@@ -51,8 +52,9 @@ export const Layout = ({ children }: { children: React.ReactNode }) => {
                   </div>
                   <span className="text-sm text-slate-300">{user.name}</span>
                   <svg
-                    className={`w-4 h-4 text-slate-400 transition-transform ${showUserMenu ? "rotate-180" : ""
-                      }`}
+                    className={`w-4 h-4 text-slate-400 transition-transform ${
+                      showUserMenu ? "rotate-180" : ""
+                    }`}
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"

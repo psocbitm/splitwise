@@ -1,4 +1,3 @@
-// src/pages/LandingPage.tsx
 import { Link } from "react-router";
 import { useAppSelector } from "../app/hooks";
 
@@ -7,7 +6,6 @@ export const LandingPage = () => {
 
   return (
     <div className="relative isolate px-6 lg:px-8 w-full">
-      {/* TOP GRADIENT */}
       <div
         aria-hidden="true"
         className="absolute inset-x-0 -z-10 transform-gpu overflow-hidden blur-3xl"
@@ -21,7 +19,6 @@ export const LandingPage = () => {
         />
       </div>
 
-      {/* MAIN CONTENT */}
       <div className="mx-auto max-w-2xl w-full">
         <div className="hidden sm:mb-8 sm:flex sm:justify-center">
           <div className="relative rounded-full px-3 py-1 text-sm text-gray-400 ring-1 ring-white/10 hover:ring-white/20 transition">

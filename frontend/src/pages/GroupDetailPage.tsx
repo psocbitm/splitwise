@@ -1,4 +1,3 @@
-// src/pages/GroupDetailPage.tsx
 import { useEffect, useState } from "react";
 import { useParams, useNavigate } from "react-router";
 import { useAppDispatch, useAppSelector } from "../app/hooks";
@@ -92,7 +91,6 @@ export const GroupDetailPage = () => {
 
   return (
     <div className="space-y-6 py-8 w-screen">
-      {/* Header */}
       <div className="flex items-start justify-between">
         <div>
           <button
@@ -154,40 +152,41 @@ export const GroupDetailPage = () => {
         </div>
       )}
 
-      {/* Tabs */}
       <div className="border-b border-slate-800">
         <div className="flex gap-6">
           <button
             onClick={() => setActiveTab("transactions")}
-            className={`pb-3 border-b-2 transition ${activeTab === "transactions"
-              ? "border-sky-500 text-sky-400"
-              : "border-transparent text-slate-400 hover:text-slate-300"
-              }`}
+            className={`pb-3 border-b-2 transition ${
+              activeTab === "transactions"
+                ? "border-sky-500 text-sky-400"
+                : "border-transparent text-slate-400 hover:text-slate-300"
+            }`}
           >
             Transactions
           </button>
           <button
             onClick={() => setActiveTab("balances")}
-            className={`pb-3 border-b-2 transition ${activeTab === "balances"
-              ? "border-sky-500 text-sky-400"
-              : "border-transparent text-slate-400 hover:text-slate-300"
-              }`}
+            className={`pb-3 border-b-2 transition ${
+              activeTab === "balances"
+                ? "border-sky-500 text-sky-400"
+                : "border-transparent text-slate-400 hover:text-slate-300"
+            }`}
           >
             Balances
           </button>
           <button
             onClick={() => setActiveTab("members")}
-            className={`pb-3 border-b-2 transition ${activeTab === "members"
-              ? "border-sky-500 text-sky-400"
-              : "border-transparent text-slate-400 hover:text-slate-300"
-              }`}
+            className={`pb-3 border-b-2 transition ${
+              activeTab === "members"
+                ? "border-sky-500 text-sky-400"
+                : "border-transparent text-slate-400 hover:text-slate-300"
+            }`}
           >
             Members
           </button>
         </div>
       </div>
 
-      {/* Add Transaction Button */}
       {activeTab === "transactions" && (
         <button
           onClick={() => setShowCreateTransaction(true)}
@@ -197,7 +196,6 @@ export const GroupDetailPage = () => {
         </button>
       )}
 
-      {/* Tab Content */}
       <div className="bg-slate-900 border border-slate-800 rounded-lg p-6">
         {activeTab === "transactions" && (
           <div>
@@ -219,7 +217,6 @@ export const GroupDetailPage = () => {
         {activeTab === "members" && <MembersList group={group} />}
       </div>
 
-      {/* Modals */}
       {showSettings && (
         <GroupSettings group={group} onClose={() => setShowSettings(false)} />
       )}

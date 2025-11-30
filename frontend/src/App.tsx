@@ -1,4 +1,3 @@
-// src/App.tsx (Updated with all routes)
 import { useEffect } from "react";
 import { Routes, Route } from "react-router";
 import { Layout } from "./components/Layout";
@@ -14,7 +13,6 @@ import { fetchMe } from "./features/auth/authThunk";
 import { attachInterceptors } from "./lib/apiClient";
 import { store } from "./app/store";
 
-// Attach API interceptors once
 attachInterceptors(store);
 
 export const App = () => {

@@ -1,4 +1,3 @@
-// src/components/groups/GroupSettings.tsx
 import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -46,7 +45,6 @@ export const GroupSettings = ({ group, onClose }: Props) => {
 
   const simplifyDebtsValue = watch("simplifyDebts");
 
-  // Fetch preview when simplifyDebts changes
   useEffect(() => {
     if (simplifyDebtsValue !== group.simplifyDebts) {
       fetchPreview(simplifyDebtsValue);
@@ -81,7 +79,6 @@ export const GroupSettings = ({ group, onClose }: Props) => {
       }),
     );
     if (updateGroup.fulfilled.match(action)) {
-      // Refresh balances after updating
       await dispatch(fetchGroupBalances(group._id));
       onClose();
     }
@@ -124,7 +121,6 @@ export const GroupSettings = ({ group, onClose }: Props) => {
             </p>
           </div>
 
-          {/* Balance Preview */}
           {balancesToShow.length > 0 && (
             <div className="border-t border-slate-800 pt-4">
               <div className="flex items-center justify-between mb-3">

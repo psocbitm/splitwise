@@ -1,4 +1,3 @@
-// src/features/groups/groupThunk.ts
 import { createAsyncThunk } from "@reduxjs/toolkit";
 import { api, getErrorMessage } from "../../lib/apiClient";
 import type {

@@ -1,4 +1,3 @@
-// src/features/transactions/transactionTypes.ts
 export interface User {
   _id: string;
   name: string;

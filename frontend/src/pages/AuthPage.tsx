@@ -1,4 +1,3 @@
-// src/pages/AuthPage.tsx
 import { useState } from "react";
 import {
   useLocation,
@@ -12,12 +11,10 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useAppDispatch, useAppSelector } from "../app/hooks";
 import { loginUser, registerUser } from "../features/auth/authThunk";
 
-// location state used by ProtectedRoute to redirect back after login
 interface AuthLocationState {
   from?: string;
 }
 
-// Zod schemas
 const loginSchema = z.object({
   email: z.email("Enter a valid email"),
   password: z.string().min(6, "At least 6 characters"),
@@ -27,7 +24,6 @@ const registerSchema = loginSchema.extend({
   name: z.string().min(2, "At least 2 characters"),
 });
 
-// TS types inferred from schemas
 type LoginForm = z.infer<typeof loginSchema>;
 type RegisterForm = z.infer<typeof registerSchema>;
 
@@ -40,7 +36,6 @@ export const AuthPage = () => {
   const location = useLocation() as Location<AuthLocationState>;
   const navigate = useNavigate();
 
-  // Login form
   const {
     register: loginRegister,
     handleSubmit: handleLoginSubmit,
@@ -49,7 +44,6 @@ export const AuthPage = () => {
     resolver: zodResolver(loginSchema),
   });
 
-  // Register form
   const {
     register: registerRegister,
     handleSubmit: handleRegisterSubmit,
@@ -73,7 +67,6 @@ export const AuthPage = () => {
     }
   };
 
-  // Already authenticated -> go to dashboard
   if (user) {
     return <Navigate to="/dashboard" replace />;
   }

@@ -1,4 +1,3 @@
-// src/components/groups/UserSearchInput.tsx
 import { useState, useEffect } from "react";
 import { searchUsers, type User } from "../../features/users/userThunk";
 import { useAppDispatch } from "../../app/hooks";

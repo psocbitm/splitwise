@@ -1,6 +1,3 @@
-// src/components/dashboard/DashboardBalances.tsx
-// FIXED: Proper async data fetching pattern without state updates in useEffect
-
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { useAppDispatch, useAppSelector } from "../../app/hooks";
@@ -16,13 +13,11 @@ export const DashboardBalances = () => {
   const [allBalances, setAllBalances] = useState<Record<string, Balance[]>>({});
   const [loading, setLoading] = useState(true);
 
-  // FIXED: Proper data fetching with cleanup
   useEffect(() => {
     let cancelled = false;
 
     const loadBalances = async () => {
       try {
-        // Fetch groups first
         const groupsAction = await dispatch(fetchGroups());
 
         if (cancelled) return;
@@ -34,7 +29,6 @@ export const DashboardBalances = () => {
 
         const fetchedGroups = groupsAction.payload;
 
-        // Fetch balances for each group
         const balancePromises = fetchedGroups.map(async (group) => {
           const action = await dispatch(fetchGroupBalances(group._id));
           if (fetchGroupBalances.fulfilled.match(action)) {
@@ -67,11 +61,10 @@ export const DashboardBalances = () => {
     return () => {
       cancelled = true;
     };
-  }, [dispatch]); // FIXED: Only depend on dispatch
+  }, [dispatch]);
 
   const formatAmount = (cents: number) => (cents / 100).toFixed(2);
 
-  // Calculate user's total balance across all groups
   const userBalances = Object.entries(allBalances).flatMap(
     ([groupId, balances]) =>
       balances
@@ -99,7 +92,6 @@ export const DashboardBalances = () => {
 
   return (
     <div className="space-y-6">
-      {/* Summary Cards */}
       <div className="grid gap-4 md:grid-cols-3">
         <div className="bg-slate-900 border border-slate-800 rounded-lg p-4">
           <div className="text-xs text-slate-400 mb-1">Total Owed to You</div>
@@ -131,7 +123,6 @@ export const DashboardBalances = () => {
         </div>
       </div>
 
-      {/* Detailed Balances */}
       {userBalances.length > 0 ? (
         <div>
           <h3 className="text-lg font-semibold mb-3">Your Balances</h3>

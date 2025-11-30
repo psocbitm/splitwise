@@ -1,4 +1,3 @@
-// src/lib/apiClient.ts
 import axios from "axios";
 import type { AxiosError } from "axios";
 import type { Store } from "@reduxjs/toolkit";
@@ -15,7 +14,6 @@ export const api = axios.create({
   withCredentials: true,
 });
 
-// Helper to extract a friendly message from any Axios error
 export const getErrorMessage = (error: unknown): string => {
   if (axios.isAxiosError(error)) {
     const data = error.response?.data as ApiErrorBody | undefined;
@@ -24,14 +22,12 @@ export const getErrorMessage = (error: unknown): string => {
   return "Something went wrong";
 };
 
-// Attach interceptors once, with access to Redux store
 export const attachInterceptors = (store: Store) => {
   api.interceptors.response.use(
     (response) => response,
     (error: AxiosError<ApiErrorBody>) => {
       const status = error.response?.status;
 
-      // If backend returns 401, clear auth state and let the request reject
       if (status === 401) {
         store.dispatch(logoutCompleted());
       }

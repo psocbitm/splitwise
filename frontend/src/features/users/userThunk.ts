@@ -1,4 +1,3 @@
-// src/features/users/userThunk.ts
 import { createAsyncThunk } from "@reduxjs/toolkit";
 import { api, getErrorMessage } from "../../lib/apiClient";
 

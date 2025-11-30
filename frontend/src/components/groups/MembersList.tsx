@@ -1,4 +1,3 @@
-// src/components/groups/MembersList.tsx
 import { useState } from "react";
 import { useAppDispatch, useAppSelector } from "../../app/hooks";
 import { addMembers, removeMember } from "../../features/groups/groupThunk";

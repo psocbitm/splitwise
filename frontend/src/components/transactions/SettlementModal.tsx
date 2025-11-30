@@ -1,4 +1,3 @@
-// src/components/transactions/SettlementModal.tsx
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -72,10 +71,10 @@ export const SettlementModal = ({ balance, groupId, onClose }: Props) => {
           description: data.description,
           category: "SETTLEMENT",
           totalAmount: cents,
-          paidBy: balance.from._id, // The debtor pays
+          paidBy: balance.from._id,
           splits: [
             {
-              user: balance.to._id, // The creditor receives
+              user: balance.to._id,
               owedAmount: cents,
             },
           ],

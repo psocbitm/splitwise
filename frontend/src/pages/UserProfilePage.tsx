@@ -1,4 +1,3 @@
-// src/pages/UserProfilePage.tsx
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -62,7 +61,6 @@ export const UserProfilePage = () => {
       await api.patch("/users/me", data);
       setSuccess("Profile updated successfully");
 
-      // Reload to get updated user data
       setTimeout(() => window.location.reload(), 1500);
     } catch (err) {
       setError(getErrorMessage(err));
@@ -99,31 +97,31 @@ export const UserProfilePage = () => {
         </p>
       </div>
 
-      {/* Tabs */}
       <div className="border-b border-slate-800">
         <div className="flex gap-6">
           <button
             onClick={() => setActiveTab("profile")}
-            className={`pb-3 border-b-2 transition ${activeTab === "profile"
-              ? "border-sky-500 text-sky-400"
-              : "border-transparent text-slate-400 hover:text-slate-300"
-              }`}
+            className={`pb-3 border-b-2 transition ${
+              activeTab === "profile"
+                ? "border-sky-500 text-sky-400"
+                : "border-transparent text-slate-400 hover:text-slate-300"
+            }`}
           >
             Profile
           </button>
           <button
             onClick={() => setActiveTab("password")}
-            className={`pb-3 border-b-2 transition ${activeTab === "password"
-              ? "border-sky-500 text-sky-400"
-              : "border-transparent text-slate-400 hover:text-slate-300"
-              }`}
+            className={`pb-3 border-b-2 transition ${
+              activeTab === "password"
+                ? "border-sky-500 text-sky-400"
+                : "border-transparent text-slate-400 hover:text-slate-300"
+            }`}
           >
             Password
           </button>
         </div>
       </div>
 
-      {/* User Info Card */}
       <div className="bg-slate-900 border border-slate-800 rounded-lg p-6">
         <div className="flex items-center gap-4">
           <div className="w-16 h-16 rounded-full bg-slate-800 flex items-center justify-center text-2xl font-medium">
@@ -136,7 +134,6 @@ export const UserProfilePage = () => {
         </div>
       </div>
 
-      {/* Tab Content */}
       {activeTab === "profile" && (
         <div className="bg-slate-900 border border-slate-800 rounded-lg p-6">
           <h2 className="font-semibold mb-4">Update Profile</h2>

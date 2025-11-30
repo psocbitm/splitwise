@@ -1,4 +1,3 @@
-// src/components/transactions/BalancesView.tsx
 import { useState } from "react";
 import { useAppSelector } from "../../app/hooks";
 import { SettlementModal } from "./SettlementModal";
@@ -77,16 +76,16 @@ export const BalancesView = ({ groupId }: Props) => {
   return (
     <>
       <div className="space-y-6">
-        {/* Net Balance Summary */}
         <div className="bg-slate-950 border border-slate-800 rounded-lg p-6">
           <h3 className="text-sm text-slate-400 mb-2">Your Net Balance</h3>
           <div
-            className={`text-3xl font-bold ${netBalance > 0
-              ? "text-green-400"
-              : netBalance < 0
-                ? "text-orange-400"
-                : "text-slate-400"
-              }`}
+            className={`text-3xl font-bold ${
+              netBalance > 0
+                ? "text-green-400"
+                : netBalance < 0
+                  ? "text-orange-400"
+                  : "text-slate-400"
+            }`}
           >
             {netBalance > 0 ? "+" : ""}${formatAmount(Math.abs(netBalance))}
           </div>
@@ -97,60 +96,63 @@ export const BalancesView = ({ groupId }: Props) => {
           </div>
         </div>
 
-        {/* Your Balances */}
         {userBalances.length > 0 && (
           <div>
             <h3 className="text-sm text-slate-400 mb-3">Your Balances</h3>
             <div className="space-y-4">
-              {groupedBalances.map(({ user: otherUser, balances: groupBalances }) => (
-                <div
-                  key={otherUser._id}
-                  className="bg-slate-950 rounded-lg border border-slate-800 overflow-hidden"
-                >
-                  <div className="p-3 bg-slate-900/50 border-b border-slate-800 flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-xs font-medium">
-                      {otherUser.name[0].toUpperCase()}
+              {groupedBalances.map(
+                ({ user: otherUser, balances: groupBalances }) => (
+                  <div
+                    key={otherUser._id}
+                    className="bg-slate-950 rounded-lg border border-slate-800 overflow-hidden"
+                  >
+                    <div className="p-3 bg-slate-900/50 border-b border-slate-800 flex items-center gap-3">
+                      <div className="w-8 h-8 rounded-full bg-slate-800 flex items-center justify-center text-xs font-medium">
+                        {otherUser.name[0].toUpperCase()}
+                      </div>
+                      <div className="font-medium text-sm">
+                        {otherUser.name}
+                      </div>
                     </div>
-                    <div className="font-medium text-sm">{otherUser.name}</div>
-                  </div>
-                  <div className="divide-y divide-slate-800">
-                    {groupBalances.map((balance) => {
-                      const youOwe = balance.from._id === user?._id;
-                      return (
-                        <div
-                          key={balance._id}
-                          className="flex items-center justify-between p-4"
-                        >
-                          <div className="text-sm text-slate-400">
-                            {youOwe ? "You owe" : "Owes you"}
-                          </div>
-                          <div className="text-right">
-                            <div
-                              className={`font-semibold ${youOwe ? "text-orange-400" : "text-green-400"
-                                }`}
-                            >
-                              ${formatAmount(balance.amount)}
+                    <div className="divide-y divide-slate-800">
+                      {groupBalances.map((balance) => {
+                        const youOwe = balance.from._id === user?._id;
+                        return (
+                          <div
+                            key={balance._id}
+                            className="flex items-center justify-between p-4"
+                          >
+                            <div className="text-sm text-slate-400">
+                              {youOwe ? "You owe" : "Owes you"}
                             </div>
-                            {youOwe && (
-                              <button
-                                onClick={() => setSettlementBalance(balance)}
-                                className="mt-1 text-xs text-sky-400 hover:text-sky-300"
+                            <div className="text-right">
+                              <div
+                                className={`font-semibold ${
+                                  youOwe ? "text-orange-400" : "text-green-400"
+                                }`}
                               >
-                                Settle up
-                              </button>
-                            )}
+                                ${formatAmount(balance.amount)}
+                              </div>
+                              {youOwe && (
+                                <button
+                                  onClick={() => setSettlementBalance(balance)}
+                                  className="mt-1 text-xs text-sky-400 hover:text-sky-300"
+                                >
+                                  Settle up
+                                </button>
+                              )}
+                            </div>
                           </div>
-                        </div>
-                      );
-                    })}
+                        );
+                      })}
+                    </div>
                   </div>
-                </div>
-              ))}
+                ),
+              )}
             </div>
           </div>
         )}
 
-        {/* All Group Balances */}
         {balances.length > userBalances.length && (
           <div>
             <h3 className="text-sm text-slate-400 mb-3">All Group Balances</h3>

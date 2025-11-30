@@ -1,4 +1,3 @@
-// src/app/hooks.ts
 import {
   useDispatch,
   useSelector,

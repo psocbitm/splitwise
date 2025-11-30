@@ -1,6 +1,3 @@
-// frontend/src/features/auth/authThunk.ts
-// FIXED: Cleaner response handling, no .user needed
-
 import { createAsyncThunk } from "@reduxjs/toolkit";
 import { api, getErrorMessage } from "../../lib/apiClient";
 import type { User } from "./authTypes";
@@ -16,7 +13,6 @@ interface RegisterPayload {
   password: string;
 }
 
-// Backend response structure
 interface AuthResponse {
   status: string;
   data: {
@@ -29,7 +25,7 @@ export const fetchMe = createAsyncThunk<User, void, { rejectValue: string }>(
   async (_, { rejectWithValue }) => {
     try {
       const res = await api.get<AuthResponse>("/auth/me");
-      // FIXED: Direct access - no need for .user since we're returning data.user
+
       return res.data.data.user;
     } catch (err) {
       return rejectWithValue(getErrorMessage(err));

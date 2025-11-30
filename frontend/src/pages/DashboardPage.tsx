@@ -1,4 +1,3 @@
-// src/pages/DashboardPage.tsx
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import { useAppSelector } from "../app/hooks";
@@ -24,7 +23,6 @@ export const DashboardPage = () => {
         </p>
       </div>
 
-      {/* Tabs */}
       <div className="border-b border-slate-800">
         <div className="flex gap-6">
           <button
@@ -60,7 +58,6 @@ export const DashboardPage = () => {
         </div>
       </div>
 
-      {/* Tab Content */}
       {activeTab === "overview" && (
         <>
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">

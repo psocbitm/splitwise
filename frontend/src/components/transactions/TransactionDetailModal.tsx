@@ -1,4 +1,3 @@
-// src/components/transactions/TransactionDetailModal.tsx
 import { useState } from "react";
 import { useAppDispatch, useAppSelector } from "../../app/hooks";
 import {
@@ -121,7 +120,6 @@ export const TransactionDetailModal = ({ transaction, onClose }: Props) => {
         </div>
 
         <div className="space-y-6">
-          {/* Amount */}
           <div>
             <div className="text-sm text-slate-400 mb-1">Total Amount</div>
             <div className="text-3xl font-bold">
@@ -129,7 +127,6 @@ export const TransactionDetailModal = ({ transaction, onClose }: Props) => {
             </div>
           </div>
 
-          {/* Paid by */}
           <div>
             <div className="text-sm text-slate-400 mb-2">Paid by</div>
             <div className="flex items-center gap-3 p-3 bg-slate-950 rounded border border-slate-800">
@@ -146,7 +143,6 @@ export const TransactionDetailModal = ({ transaction, onClose }: Props) => {
             </div>
           </div>
 
-          {/* Date */}
           <div>
             <div className="text-sm text-slate-400 mb-2">Date</div>
             {isEditing ? (
@@ -161,7 +157,6 @@ export const TransactionDetailModal = ({ transaction, onClose }: Props) => {
             )}
           </div>
 
-          {/* Split details */}
           <div>
             <div className="text-sm text-slate-400 mb-2">Split between</div>
             <div className="space-y-2">
@@ -201,7 +196,6 @@ export const TransactionDetailModal = ({ transaction, onClose }: Props) => {
             </div>
           </div>
 
-          {/* Metadata */}
           <div className="pt-4 border-t border-slate-800 text-xs text-slate-500">
             <div>Created: {formatDate(transaction.createdAt)}</div>
             {transaction.createdAt !== transaction.updatedAt && (
@@ -210,7 +204,6 @@ export const TransactionDetailModal = ({ transaction, onClose }: Props) => {
           </div>
         </div>
 
-        {/* Actions */}
         {canEdit && (
           <div className="flex gap-3 justify-end pt-6 mt-6 border-t border-slate-800">
             {isEditing ? (
@@ -255,7 +248,6 @@ export const TransactionDetailModal = ({ transaction, onClose }: Props) => {
         )}
       </div>
 
-      {/* Delete Confirmation */}
       {showDeleteConfirm && (
         <div className="fixed inset-0 bg-black/80 flex items-center justify-center z-[60] p-4">
           <div className="bg-slate-900 border border-slate-800 rounded-lg p-6 max-w-md w-full">

@@ -1,4 +1,3 @@
-// src/components/ProtectedRoute.tsx
 import { Navigate, Outlet, useLocation } from "react-router";
 import { useAppSelector } from "../app/hooks";
 import { Spinner } from "./Spinner";

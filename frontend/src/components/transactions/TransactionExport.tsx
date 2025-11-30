@@ -1,4 +1,3 @@
-// src/components/transactions/TransactionExport.tsx
 import { useState } from "react";
 import type { Transaction } from "../../features/transactions/transactionTypes";
 import type { Group } from "../../features/groups/groupTypes";
@@ -30,9 +29,7 @@ export const TransactionExport = ({ transactions, group }: Props) => {
 
     const rows = transactions.map((tx) => {
       const paidByUser =
-        typeof tx.paidBy === "string"
-          ? "Unknown"
-          : tx.paidBy.name;
+        typeof tx.paidBy === "string" ? "Unknown" : tx.paidBy.name;
 
       return [
         formatDate(tx.date),
@@ -52,7 +49,7 @@ export const TransactionExport = ({ transactions, group }: Props) => {
     downloadFile(
       csvContent,
       `${group.name}-transactions-${new Date().toISOString().split("T")[0]}.csv`,
-      "text/csv"
+      "text/csv",
     );
   };
 
@@ -73,12 +70,20 @@ export const TransactionExport = ({ transactions, group }: Props) => {
         paidBy:
           typeof tx.paidBy === "string"
             ? { id: tx.paidBy }
-            : { id: tx.paidBy._id, name: tx.paidBy.name, email: tx.paidBy.email },
+            : {
+                id: tx.paidBy._id,
+                name: tx.paidBy.name,
+                email: tx.paidBy.email,
+              },
         splits: tx.splits.map((split) => ({
           user:
             typeof split.user === "string"
               ? { id: split.user }
-              : { id: split.user._id, name: split.user.name, email: split.user.email },
+              : {
+                  id: split.user._id,
+                  name: split.user.name,
+                  email: split.user.email,
+                },
           amount: formatAmount(split.owedAmount),
           amountCents: split.owedAmount,
         })),
@@ -92,7 +97,7 @@ export const TransactionExport = ({ transactions, group }: Props) => {
     downloadFile(
       jsonContent,
       `${group.name}-transactions-${new Date().toISOString().split("T")[0]}.json`,
-      "application/json"
+      "application/json",
     );
   };
 
@@ -158,7 +163,9 @@ export const TransactionExport = ({ transactions, group }: Props) => {
                       name="format"
                       value="json"
                       checked={exportFormat === "json"}
-                      onChange={(e) => setExportFormat(e.target.value as "json")}
+                      onChange={(e) =>
+                        setExportFormat(e.target.value as "json")
+                      }
                       className="rounded"
                     />
                     <div>

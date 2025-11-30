@@ -1,4 +1,3 @@
-// src/features/auth/authSlice.ts
 import { createSlice, isAnyOf, type PayloadAction } from "@reduxjs/toolkit";
 import type { AuthState, User } from "./authTypes";
 import { fetchMe, loginUser, logoutUser, registerUser } from "./authThunk";
@@ -14,14 +13,12 @@ const authSlice = createSlice({
   name: "auth",
   initialState,
   reducers: {
-    // Used by interceptor to force local logout without hitting API again
     logoutCompleted(state) {
       state.user = null;
       state.error = null;
     },
   },
   extraReducers: (builder) => {
-    // Specific success handlers
     builder
       .addCase(fetchMe.fulfilled, (state, action: PayloadAction<User>) => {
         state.user = action.payload;
@@ -41,7 +38,6 @@ const authSlice = createSlice({
         state.user = null;
       });
 
-    // Generic pending handler for all auth thunks
     builder.addMatcher(
       isAnyOf(
         fetchMe.pending,
@@ -55,7 +51,6 @@ const authSlice = createSlice({
       },
     );
 
-    // Generic rejected handler
     builder.addMatcher(
       isAnyOf(
         fetchMe.rejected,
@@ -69,7 +64,6 @@ const authSlice = createSlice({
       },
     );
 
-    // Generic fulfilled handler to clear loading/error
     builder.addMatcher(
       isAnyOf(
         fetchMe.fulfilled,

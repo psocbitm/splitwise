@@ -1,4 +1,3 @@
-// src/features/groups/groupSlice.ts
 import { createSlice, isAnyOf, type PayloadAction } from "@reduxjs/toolkit";
 import type { GroupState, Group } from "./groupTypes";
 import {
@@ -31,7 +30,6 @@ const groupSlice = createSlice({
     },
   },
   extraReducers: (builder) => {
-    // Fetch groups
     builder.addCase(
       fetchGroups.fulfilled,
       (state, action: PayloadAction<Group[]>) => {
@@ -39,12 +37,11 @@ const groupSlice = createSlice({
       },
     );
 
-    // Fetch single group
     builder.addCase(
       fetchGroupById.fulfilled,
       (state, action: PayloadAction<Group>) => {
         state.selectedGroup = action.payload;
-        // Update in list if exists
+
         const idx = state.groups.findIndex((g) => g._id === action.payload._id);
         if (idx !== -1) {
           state.groups[idx] = action.payload;
@@ -52,7 +49,6 @@ const groupSlice = createSlice({
       },
     );
 
-    // Create group
     builder.addCase(
       createGroup.fulfilled,
       (state, action: PayloadAction<Group>) => {
@@ -60,7 +56,6 @@ const groupSlice = createSlice({
       },
     );
 
-    // Update group
     builder.addCase(
       updateGroup.fulfilled,
       (state, action: PayloadAction<Group>) => {
@@ -74,7 +69,6 @@ const groupSlice = createSlice({
       },
     );
 
-    // Delete group
     builder.addCase(deleteGroup.fulfilled, (state, action) => {
       const groupId = action.meta.arg;
       state.groups = state.groups.filter((g) => g._id !== groupId);
@@ -83,7 +77,6 @@ const groupSlice = createSlice({
       }
     });
 
-    // Add members
     builder.addCase(
       addMembers.fulfilled,
       (state, action: PayloadAction<Group>) => {
@@ -97,7 +90,6 @@ const groupSlice = createSlice({
       },
     );
 
-    // Remove member
     builder.addCase(
       removeMember.fulfilled,
       (state, action: PayloadAction<Group>) => {
@@ -111,7 +103,6 @@ const groupSlice = createSlice({
       },
     );
 
-    // Leave group
     builder.addCase(leaveGroup.fulfilled, (state, action) => {
       const groupId = action.meta.arg;
       state.groups = state.groups.filter((g) => g._id !== groupId);
@@ -120,7 +111,6 @@ const groupSlice = createSlice({
       }
     });
 
-    // Generic pending handler
     builder.addMatcher(
       isAnyOf(
         fetchGroups.pending,
@@ -138,7 +128,6 @@ const groupSlice = createSlice({
       },
     );
 
-    // Generic rejected handler
     builder.addMatcher(
       isAnyOf(
         fetchGroups.rejected,
@@ -156,7 +145,6 @@ const groupSlice = createSlice({
       },
     );
 
-    // Generic fulfilled handler
     builder.addMatcher(
       isAnyOf(
         fetchGroups.fulfilled,

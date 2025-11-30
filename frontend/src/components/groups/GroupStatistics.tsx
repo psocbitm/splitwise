@@ -1,4 +1,3 @@
-// src/components/groups/GroupStatistics.tsx
 import { useMemo } from "react";
 import type { Group } from "../../features/groups/groupTypes";
 import type { Transaction } from "../../features/transactions/transactionTypes";
@@ -19,7 +18,6 @@ export const GroupStatistics = ({ group, transactions }: Props) => {
       0,
     );
 
-    // Member statistics
     const memberStats: Record<
       string,
       { paid: number; owed: number; count: number }
@@ -46,11 +44,9 @@ export const GroupStatistics = ({ group, transactions }: Props) => {
       });
     });
 
-    // Calculate average expense
     const avgExpense =
       expenses.length > 0 ? totalExpenses / expenses.length : 0;
 
-    // Find most active member
     let mostActiveId = "";
     let maxCount = 0;
     Object.entries(memberStats).forEach(([id, stats]) => {
@@ -79,7 +75,6 @@ export const GroupStatistics = ({ group, transactions }: Props) => {
 
   return (
     <div className="space-y-6">
-      {/* Summary Cards */}
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
         <div className="bg-slate-950 border border-slate-800 rounded-lg p-4">
           <div className="text-xs text-slate-400 mb-1">Total Expenses</div>
@@ -124,7 +119,6 @@ export const GroupStatistics = ({ group, transactions }: Props) => {
         </div>
       </div>
 
-      {/* Member Statistics */}
       <div>
         <h3 className="text-sm font-semibold mb-3">Member Breakdown</h3>
         <div className="space-y-2">

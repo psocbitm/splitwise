@@ -1,4 +1,3 @@
-// src/components/transactions/TransactionsList.tsx
 import { useState } from "react";
 import { useAppSelector } from "../../app/hooks";
 import type { Transaction } from "../../features/transactions/transactionTypes";
@@ -142,7 +141,6 @@ export const TransactionsList = ({ onLoadMore, hasMore }: Props) => {
                 </div>
               </div>
 
-              {/* Split preview */}
               <div className="mt-3 pt-3 border-t border-slate-800 flex flex-wrap gap-2">
                 {transaction.splits.map((split) => {
                   const splitUser =

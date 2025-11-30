@@ -1,6 +1,3 @@
-// src/components/dashboard/DashboardActivity.tsx
-// FIXED: Removed state setting in useEffect, used proper data fetching pattern
-
 import { useEffect, useState, useMemo } from "react";
 import { useNavigate } from "react-router";
 import { useAppDispatch, useAppSelector } from "../../app/hooks";
@@ -23,13 +20,11 @@ export const DashboardActivity = () => {
   const [activities, setActivities] = useState<ActivityItem[]>([]);
   const [loading, setLoading] = useState(true);
 
-  // FIXED: Move data fetching to proper effect with cleanup
   useEffect(() => {
     let cancelled = false;
 
     const loadActivity = async () => {
       try {
-        // Fetch groups first
         const groupsAction = await dispatch(fetchGroups());
 
         if (cancelled) return;
@@ -41,7 +36,6 @@ export const DashboardActivity = () => {
 
         const fetchedGroups = groupsAction.payload;
 
-        // Fetch transactions for each group
         const activityPromises = fetchedGroups.map(async (group) => {
           const action = await dispatch(
             fetchTransactions({ groupId: group._id, limit: 5 }),
@@ -62,7 +56,6 @@ export const DashboardActivity = () => {
 
         const allActivities = results.flat();
 
-        // Sort by date (most recent first)
         allActivities.sort(
           (a, b) =>
             new Date(b.transaction.date).getTime() -
@@ -81,11 +74,10 @@ export const DashboardActivity = () => {
 
     loadActivity();
 
-    // Cleanup function to prevent state updates after unmount
     return () => {
       cancelled = true;
     };
-  }, [dispatch]); // FIXED: Only depend on dispatch
+  }, [dispatch]);
 
   const formatAmount = (cents: number) => (cents / 100).toFixed(2);
 
