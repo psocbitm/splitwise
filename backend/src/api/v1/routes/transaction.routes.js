@@ -15,6 +15,9 @@ router.use(protect);
 // Get balances before individual transaction routes
 router.route("/balances").get(txCtrl.getGroupBalances);
 
+// NEW: Balance preview endpoint - must be before /:id routes
+router.route("/balances/preview").get(txCtrl.getBalancesPreviewCtrl);
+
 router
   .route("/")
   .post(validate(createTransactionSchema), txCtrl.create)
@@ -28,7 +31,6 @@ router
 
 router.post("/:id/restore", txCtrl.restore);
 
-// FIXED: Add history route
 router.get("/:id/history", txCtrl.getHistory);
 
 export default router;

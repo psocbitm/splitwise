@@ -8,7 +8,10 @@ import {
   restoreTransaction,
   getTransactionHistory,
 } from "../services/transaction.service.js";
-import { getBalances } from "../services/balance.service.js";
+import {
+  getBalances,
+  getBalancesPreview,
+} from "../services/balance.service.js";
 
 const handle = (fn) => (req, res, next) => fn(req, res).catch(next);
 
@@ -55,7 +58,18 @@ export const getGroupBalances = handle(async (req, res) => {
   res.json({ status: "success", data: { balances } });
 });
 
-// FIXED: Add history endpoint
+// NEW: Preview balances with different simplification setting
+export const getBalancesPreviewCtrl = handle(async (req, res) => {
+  const { groupId } = req.params;
+  const simplifyDebts = req.query.simplifyDebts === "true";
+  const balances = await getBalancesPreview(
+    groupId,
+    req.user._id,
+    simplifyDebts,
+  );
+  res.json({ status: "success", data: { balances } });
+});
+
 export const getHistory = handle(async (req, res) => {
   const { groupId, id } = req.params;
   const history = await getTransactionHistory(groupId, id, req.user._id);
